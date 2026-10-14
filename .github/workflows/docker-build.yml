@@ -1,0 +1,53 @@
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+
+  build:
+
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout code
+
+        uses: actions/checkout@v4
+
+      - name: Setup .Net
+        uses: actions/setup-dotnet@v4
+        with: 
+          dotnet-version: '10.0.x'
+
+      - name: Dotnet restore
+        run: dotnet restore
+      #что то там
+
+      - name: Set up Docker Buildx
+
+        uses: docker/setup-buildx-action@v6
+
+      - name: Login to Docker Hub
+
+        uses: docker/login-action@v1
+
+        with:
+          username: ${{ secrets.DOCKER_USERNAME }}
+          password: ${{ secrets.DOCKER_PASSWORD }}
+
+      - name: Build and push Docker image
+
+        uses: docker/build-push-action@v2
+
+        with:
+
+          context: .
+
+          file: ./Dockerfile
+
+          push: true
+
+          tags: |
+            ${{ secrets.DOCKER_USERNAME }}/rgis_test:latest
+            ${{ secrets.DOCKER_USERNAME }}/rgis_test:${{ github.sha }}

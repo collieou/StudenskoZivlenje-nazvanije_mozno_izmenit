@@ -20,10 +20,6 @@ jobs:
         with: 
           dotnet-version: '10.0.x'
 
-      - name: Dotnet restore
-        run: dotnet restore
-      #что то там
-
       - name: Set up Docker Buildx
 
         uses: docker/setup-buildx-action@v6

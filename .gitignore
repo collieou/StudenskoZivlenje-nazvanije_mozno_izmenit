@@ -1,0 +1,6 @@
+.idea/
+bin/
+obj/
+.env
+appsettings.Local.json
+appsettings.Development.local.json

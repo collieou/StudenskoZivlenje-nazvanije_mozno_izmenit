@@ -42,3 +42,4 @@ jobs:
           push: true
           tags: |
             ${{ secrets.DOCKER_USERNAME }}/studensko_zivlenje_test:latest
+            ${{ secrets.DOCKER_USERNAME }}/studensko_zivlenje_test:${{ github.sha }}

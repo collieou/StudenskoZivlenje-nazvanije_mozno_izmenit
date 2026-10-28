@@ -1,6 +1,6 @@
 env:
   IMAGE_NAME : studensko_zivlenje_test
-  AZURE_APP_NAME : studensko_zivlenje
+  AZURE_APP_NAME : studenskoZivlenje
 
 on:
   push:

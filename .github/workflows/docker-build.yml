@@ -1,6 +1,7 @@
 env:
   IMAGE_NAME : studensko_zivlenje_test
   AZURE_APP_NAME : studenskoZivlenje
+  TEST_PROJECT : studensko_zivlenje_test
 
 on:
   push:
@@ -8,6 +9,42 @@ on:
       - main
 
 jobs:
+  test:
+    runs-on: ubuntu-latest
+    permissions: 
+      contents: read
+      checks: write
+      
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@4
+        
+      - name: Setup .Net
+        uses: actions/setup-dotnet@4
+        with:
+          dotnet-version: '10.0.x'
+        
+      - name: Restore
+        run: dotnet restore ${{ env.TEST_PROJECT }}
+        
+      - name: Build
+        run: dotnet build ${{ env.TEST_PROJECT }} --configuration Release --no-restore
+        
+      - name: run MSTest tests
+        run: >
+          dotnet test ${{ env.TEST_PROJECT }}
+          --configuration Release --no-build
+          --logger "trx;LogFileName=test-results.trx"
+          --collect "Code Coverage;Format=cobertura"
+          --results-directory ./TestResults
+          
+      - name: Test report
+          if: always()
+          uses: actions/upload-artifact@v4
+          with:
+            name: test results
+            path: ./TestResults/*.trx
+            reporter: dotnet trx
 
   build:
 

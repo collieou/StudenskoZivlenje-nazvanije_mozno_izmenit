@@ -1,6 +1,8 @@
 .idea/
 bin/
+studenskoZivljenje.Tests/bin/
 obj/
+studenskoZivljenje.Tests/obj/
 .env
 appsettings.Local.json
 appsettings.Development.local.json

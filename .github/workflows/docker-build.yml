@@ -1,7 +1,7 @@
 env:
   IMAGE_NAME : studensko_zivlenje_test
   AZURE_APP_NAME : studenskoZivlenje
-  TEST_PROJECT : studensko_zivlenje_test
+  TEST_PROJECT : studenskoZivlenje.Tests
 
 on:
   push:
@@ -39,12 +39,12 @@ jobs:
           --results-directory ./TestResults
           
       - name: Test report
-          if: always()
-          uses: actions/upload-artifact@v4
-          with:
-            name: test results
-            path: ./TestResults/*.trx
-            reporter: dotnet trx
+        uses: dorny/test-reporter@v2
+        if: always()
+        with:
+          name: test results
+          path: ./TestResults/*.trx
+          reporter: dotnet trx
 
   build:
 

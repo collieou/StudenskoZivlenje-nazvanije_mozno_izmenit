@@ -11,4 +11,10 @@
         <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.13"/>
     </ItemGroup>
 
+    <ItemGroup>
+      <_ContentIncludedByDefault Remove="studenskoZivlenje.Tests\obj\project.assets.json" />
+      <_ContentIncludedByDefault Remove="studenskoZivlenje.Tests\obj\project.packagespec.json" />
+      <_ContentIncludedByDefault Remove="studenskoZivlenje.Tests\obj\studenskoZivlenje.Tests.csproj.nuget.dgspec.json" />
+    </ItemGroup>
+
 </Project>

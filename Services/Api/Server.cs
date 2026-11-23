@@ -1,4 +1,5 @@
 using System.Globalization;
+using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -16,7 +17,10 @@ public class Server
     private readonly WebApplicationBuilder _builder;
     private readonly WebApplication _app;
     
-    private record LoginData(string Login, string Password);
+    private record LoginRequest(string Login, string Password);
+    private record RefreshRequest(string RefreshToken);
+    
+    public const int DefaultRefreshExpireTime = 30;
 
     public Server(string[] args, IStorage storage)
     {
@@ -37,8 +41,7 @@ public class Server
                         Encoding.UTF8.GetBytes(_builder.Configuration["Jwt:Key"]!))
                 };
             });
-        _builder.Services.AddScoped<JwtTokenHandler>(); // класс jwt обработки
-        _builder.Services.AddSingleton<IPasswordHasher<LoginData>, PasswordHasher<LoginData>>(); // хэширование
+        _builder.Services.AddSingleton<IPasswordHasher<LoginRequest>, PasswordHasher<LoginRequest>>(); // хэширование
         _builder.Services.AddSingleton(storage);
         _app = _builder.Build();
         
@@ -94,31 +97,49 @@ public class Server
     private void AssignHandlers()
     {
         _app.MapPost("/auth/signup", (
-            LoginData reqData,
-            IPasswordHasher<LoginData> passwordHasher,
-            IStorage storage,
-            JwtTokenHandler tokenHandler
+            LoginRequest reqData,
+            IPasswordHasher<LoginRequest> passwordHasher,
+            IStorage storage
             ) =>
         {
             if (!IsValidEmail(reqData.Login)) return Results.BadRequest("Invalid credentials.");
             
             if (storage.IsExist(reqData.Login)) return Results.BadRequest("You have already registered the user.");
             
-            var userData = storage.CreateUser(reqData.Login, reqData.Password);
+            storage.CreateUser(reqData.Login, passwordHasher.HashPassword(reqData,  reqData.Password));
+            var userData = storage.GetUser(reqData.Login);
+            if (userData.Login == "") return Results.InternalServerError();
             
-            var accessToken = tokenHandler.CreateAccessToken(userData, _builder.Configuration["Jwt:Key"]!, _builder.Configuration["Jwt:Issuer"]!, _builder.Configuration["Jwt:Audience"]!);
-            var refreshTokenData = tokenHandler.CreateRefreshToken();
+            var accessToken = JwtTokenHandler.CreateAccessToken(userData, _builder.Configuration["Jwt:Key"]!, _builder.Configuration["Jwt:Issuer"]!, _builder.Configuration["Jwt:Audience"]!);
+            var refreshTokenData = JwtTokenHandler.CreateRefreshToken();
             
-            storage.SaveRefreshToken(reqData.Login, refreshTokenData.hash);
+            storage.SaveOrUpdateRefreshToken(reqData.Login, refreshTokenData.hash, DefaultRefreshExpireTime);
             
             return Results.Created($"/users/{userData.Id}", new { accessToken, refreshToken = refreshTokenData.raw });
         });
+        
+        _app.MapGet("/auth/refresh", (
+            RefreshRequest reqData,
+            IStorage storage
+        ) =>
+        {
+            var hash = JwtTokenHandler.HashToken(reqData.RefreshToken);
+            
+            var user = storage.GetUserByRefreshTokenHash(hash);
+            if (user.Login == "") return Results.Unauthorized();
+            
+            var accessToken = JwtTokenHandler.CreateAccessToken(user, _builder.Configuration["Jwt:Key"]!, _builder.Configuration["Jwt:Issuer"]!, _builder.Configuration["Jwt:Audience"]!);
+            var refreshTokenData = JwtTokenHandler.CreateRefreshToken();
+            
+            storage.SaveOrUpdateRefreshToken(user.Login, refreshTokenData.hash, DefaultRefreshExpireTime);
+            
+            return Results.Created($"/users/{user.Id}", new { accessToken, refreshToken = refreshTokenData.raw });
+        });
 
         _app.MapPost("/auth/login", (
-            LoginData reqData,
-            IPasswordHasher<LoginData> passwordHasher,
-            IStorage storage,
-            JwtTokenHandler tokenHandler
+            LoginRequest reqData,
+            IPasswordHasher<LoginRequest> passwordHasher,
+            IStorage storage
             ) =>
         {
             if (!IsValidEmail(reqData.Login)) Results.BadRequest("Invalid credentials.");
@@ -128,10 +149,10 @@ public class Server
             var result = passwordHasher.VerifyHashedPassword(reqData, userData.PasswordHash, reqData.Password);  
             if  (result == PasswordVerificationResult.Failed) return Results.Unauthorized();
 
-            var accessToken = tokenHandler.CreateAccessToken(userData, _builder.Configuration["Jwt:Key"]!, _builder.Configuration["Jwt:Issuer"]!, _builder.Configuration["Jwt:Audience"]!);
-            var refreshTokenData = tokenHandler.CreateRefreshToken();
+            var accessToken = JwtTokenHandler.CreateAccessToken(userData, _builder.Configuration["Jwt:Key"]!, _builder.Configuration["Jwt:Issuer"]!, _builder.Configuration["Jwt:Audience"]!);
+            var refreshTokenData = JwtTokenHandler.CreateRefreshToken();
 
-            storage.SaveRefreshToken(reqData.Login, refreshTokenData.hash);
+            storage.SaveOrUpdateRefreshToken(reqData.Login, refreshTokenData.hash, DefaultRefreshExpireTime);
             return Results.Ok(new { accessToken, refreshToken = refreshTokenData.raw });
         });
 
@@ -140,17 +161,22 @@ public class Server
             ClaimsPrincipal user
             ) =>
         {
-            storage.DropRefreshToken(user.FindFirstValue(ClaimTypes.Email)!);
-            Results.Ok(""); // уже не костыль
+            storage.DropRefreshToken(Convert.ToInt32(user.FindFirstValue(JwtRegisteredClaimNames.Sub)));
+            Results.Ok("");
         }).RequireAuthorization();
 
-        _app.MapGet("/auth/delete", ([FromBody] User userData) => // тоже костыль, тут по сути только токен передаваться должен
+        _app.MapGet("/auth/delete", (
+            IStorage storage,
+            ClaimsPrincipal user
+        ) =>
         {
-            if (!IsValidEmail(userData.Login)) Results.BadRequest("Invalid credentials.");
-    
-            if (!users.Remove(userData)) Results.BadRequest("User not found.");
+            var userId = Convert.ToInt32(user.FindFirstValue(JwtRegisteredClaimNames.Sub));
+            
+            storage.DropRefreshToken(userId); // по сути это бесполезно, если базе на таблице будет on delete cascade
+            storage.DeleteUser(userId);
+            
             Results.Ok();
-        });
+        }).RequireAuthorization();
     }
 
     public void Run()

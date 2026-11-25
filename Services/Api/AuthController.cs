@@ -105,10 +105,10 @@ public class AuthController : ControllerBase
         storage.DropRefreshToken(userId); // по сути это бесполезно, если базе на таблице будет on delete cascade
         storage.DeleteUser(userId);
             
-        return Ok();
+        return NoContent();
     }
     
-    public bool IsValidEmail(string email)
+    public static bool IsValidEmail(string email)
     {
         if (string.IsNullOrWhiteSpace(email))
             return false;

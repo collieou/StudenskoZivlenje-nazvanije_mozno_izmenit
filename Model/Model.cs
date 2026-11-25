@@ -13,3 +13,7 @@ public interface IStorage
 }
 
 public record UserData(int Id, string Login, string PasswordHash, string Role); // id надо будет поменять тип на uuid
+
+
+public abstract record LoginRequest(string Login, string Password);
+public abstract record RefreshRequest(string RefreshToken);

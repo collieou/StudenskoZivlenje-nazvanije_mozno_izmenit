@@ -12,6 +12,22 @@ public interface IStorage
     void DropRefreshToken(int id); // удалить запись о токене
 }
 
+public class Restaurant
+{
+    public string Name { get; set; }
+    public string Address { get; set; }
+    public string City { get; set; }
+    public double Price { get; set; }
+    public double Surcharge { get; set; }
+    public List<MenuItem> MenuItems { get; set; }
+}
+
+public class MenuItem
+{
+    public string Name { get; set; }
+    public string Type { get; set; }
+}
+
 public record UserData(int Id, string Login, string PasswordHash, string Role); // id надо будет поменять тип на uuid
 
 

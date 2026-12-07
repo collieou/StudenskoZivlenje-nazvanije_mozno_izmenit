@@ -14,10 +14,7 @@ public class AuthController : ControllerBase
 {
     private readonly IConfiguration _config;
 
-    public AuthController(IConfiguration config)
-    {
-        _config = config;
-    }
+    public AuthController(IConfiguration config) => _config = config;
     
     [HttpPost("register")]
     private IActionResult RegisterUser (
@@ -27,9 +24,9 @@ public class AuthController : ControllerBase
         )
     {
         if (!IsValidEmail(reqData.Login)) return BadRequest("Invalid credentials.");
-            
+        
         if (storage.IsExist(reqData.Login)) return BadRequest("You have already registered the user.");
-            
+        
         storage.CreateUser(reqData.Login, passwordHasher.HashPassword(reqData,  reqData.Password));
         var userData = storage.GetUser(reqData.Login);
         if (userData.Login == "") return Unauthorized();
@@ -84,7 +81,7 @@ public class AuthController : ControllerBase
     
     [Authorize]
     [HttpPost("logout")]
-    private IActionResult LogoutUser (
+    private OkResult LogoutUser (
         IStorage storage,
         ClaimsPrincipal user
         )
@@ -95,7 +92,7 @@ public class AuthController : ControllerBase
     
     [Authorize]
     [HttpDelete("delete")]
-    private IActionResult DeleteUser (
+    private NoContentResult DeleteUser (
         IStorage storage,
         ClaimsPrincipal user
         )

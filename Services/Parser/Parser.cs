@@ -36,11 +36,11 @@ public class Parser
             if (!string.IsNullOrEmpty(restaurantPage))
                 htmls.Add(restaurantPage); // допустим сценарий идеальный и попали все рестораны
         });
-        ParseMenuForEachRestaurant(htmls, ref restaurants);
+        ParseMenuForEachRestaurant(htmls, restaurants);
         return restaurants;
     }
 
-    private void ParseMenuForEachRestaurant(List<string> htmls, ref List<Restaurant> restaurants)
+    private void ParseMenuForEachRestaurant(List<string> htmls, List<Restaurant> restaurants)
     {
         for (var i = 0; i < htmls.Count; i++)
         {

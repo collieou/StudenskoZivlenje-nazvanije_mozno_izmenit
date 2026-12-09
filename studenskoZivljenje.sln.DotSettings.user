@@ -1,11 +1,13 @@
 ﻿<wpf:ResourceDictionary xml:space="preserve" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:s="clr-namespace:System;assembly=mscorlib" xmlns:ss="urn:shemas-jetbrains-com:settings-storage-xaml" xmlns:wpf="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
-	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=10296e09_002D6aef_002D4b18_002Db05f_002D490c4062533a/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" Name="Test_MailDomainValidation" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;
+	<s:String x:Key="/Default/CodeInspection/ExcludedFiles/FilesAndFoldersToSkip2/=7020124F_002D9FFC_002D4AC3_002D8F3D_002DAAB8E0240759_002Ff_003AArgumentNullException_002Ecs_002Fl_003A_002E_002E_003F_002E_002E_003F_002E_002E_003F_002E_002E_003FLibrary_003FApplication_0020Support_003FJetBrains_003FRider2026_002E2_003Fresharper_002Dhost_003FSourcesCache_003Fa4a74455bc2c18eb52a6b63db8013218e38cc8e695af787044e66b471af19a_003FArgumentNullException_002Ecs/@EntryIndexedValue">ForceIncluded</s:String>
+	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=10296e09_002D6aef_002D4b18_002Db05f_002D490c4062533a/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="Test_MailDomainValidation" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;
   &lt;TestAncestor&gt;
     &lt;TestId&gt;MSTest::017BEFC8-C6C2-4D0E-B103-BA78B40FE030::net10.0::studenskoZivljenje.Tests.ServerTester&lt;/TestId&gt;
     &lt;TestId&gt;MSTest::017BEFC8-C6C2-4D0E-B103-BA78B40FE030::net10.0::studenskoZivljenje.studenskoZivljenje.Tests.ParserTester.Test_HtmlFetcher&lt;/TestId&gt;
+    &lt;TestId&gt;MSTest::017BEFC8-C6C2-4D0E-B103-BA78B40FE030::net10.0::studenskoZivljenje.studenskoZivljenje.Tests.ParserTester&lt;/TestId&gt;
   &lt;/TestAncestor&gt;
 &lt;/SessionState&gt;</s:String>
-	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=3bcb99c4_002D6aa6_002D45e8_002Daaf7_002D9090eb9b5184/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="Test_MailValidation" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;
+	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=3bcb99c4_002D6aa6_002D45e8_002Daaf7_002D9090eb9b5184/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" Name="Test_MailValidation" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;
   &lt;ProjectFile&gt;017BEFC8-C6C2-4D0E-B103-BA78B40FE030/f:ParserTester.cs&lt;/ProjectFile&gt;
 &lt;/SessionState&gt;</s:String>
 	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=58c56b00_002Df81e_002D48fd_002Da74f_002Dc8e84271fcf4/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" Name="Continuous Testing" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;

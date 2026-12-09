@@ -3,7 +3,6 @@
 namespace studenskoZivljenje.Tests;
 
 using Microsoft.VisualStudio.TestTools.UnitTesting;
-using studenskoZivljenje;
 
 [TestClass]
 public sealed class ServerTester

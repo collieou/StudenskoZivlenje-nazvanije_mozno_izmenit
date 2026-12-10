@@ -13,7 +13,7 @@ public class Parser
     {
         var document = _context.OpenAsync(req => req.Content(html)).Result;
         var restaurantsDivs = document.QuerySelectorAll("div.restaurant-row");
-        Dictionary<string, string> keymap = new();
+        List<string> htmls = [];
         List<Restaurant> restaurants = [];
         restaurantsDivs.ToList().ForEach((div) =>
         {
@@ -36,21 +36,21 @@ public class Parser
             if (path is null) throw new Exception("empty menu path");
             var restaurantPage = FetchHtml("https://www.studentska-prehrana.si" + path);
             if (!string.IsNullOrEmpty(restaurantPage))
-                keymap.Add(restaurant.Name+restaurant.Address, restaurantPage);
+                htmls.Add(restaurantPage);
             else
             {
                 throw new Exception("empty menu html");
             }
         });
-        ParseMenuForEachRestaurant(keymap, restaurants);
+        ParseMenuForEachRestaurant(htmls, restaurants);
         return restaurants;
     }
 
-    private void ParseMenuForEachRestaurant(Dictionary<string, string> dict, List<Restaurant> restaurants)
+    private void ParseMenuForEachRestaurant(List<string> htmls, List<Restaurant> restaurants)
     {
-        foreach (var restaurant in restaurants)
+        for (int i = 0; i < htmls.Count; i++)
         {
-            var doc = _context.OpenAsync(req => req.Content(dict[restaurant.Name+restaurant.Address])).Result;
+            var doc = _context.OpenAsync(req => req.Content(htmls[i])).Result;
             var menu = doc.QuerySelector("div#menu-list") ?? throw new Exception("empty menu");
             var items = menu.QuerySelectorAll("div.shadow-wrapper");
             
@@ -61,10 +61,10 @@ public class Parser
                 var title = attr.TextContent;
                 attr = item.QuerySelector("img.pull-right");
                 var typeTitle = attr?.GetAttribute("title") ?? "-";
-                restaurant.MenuItems.Add(new MenuItem
+                restaurants[i].MenuItems.Add(new MenuItem
                 {
                     Name = title,
-                    Type = typeTitle!,
+                    Type = typeTitle,
                 });
             }
         }
@@ -77,11 +77,7 @@ public class Parser
         {
             response.EnsureSuccessStatusCode();
             var html = response.Content.ReadAsStringAsync().Result;
-            if (html.Length == 0)
-            {
-                throw new Exception($"empty html by path: {url}");
-            }
-            return html;
+            return html.Length == 0 ? throw new Exception($"empty html by path: {url}") : html;
         }
         catch (Exception e)
         {

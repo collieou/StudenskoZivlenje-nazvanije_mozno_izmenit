@@ -24,6 +24,16 @@ public sealed class ParserTester
         var restaurants = parser.ParseFromBasePage(Parser.FetchHtml("https://www.studentska-prehrana.si/sl/restaurant"));
         Assert.IsNotEmpty(restaurants);
         Assert.HasCount(353, restaurants);
+        List<string> exceptionNameArray = [
+            "DIJAŠKI DOM VIČ",
+            "BISTRO SITULA",
+            "GOSTILNA GODEC",
+            "KITAJSKA RESTAVRACIJA MING ZHU",
+            "PICERIJA PAVON",
+            "PRFECT MEALS - DOSTAVA",
+            "RESTAVRACIJA VRTNICA",
+            "U SUSHI"
+        ];
         foreach (var restaurant in restaurants)
         {
             Assert.IsNotEmpty(restaurant.Name);
@@ -31,7 +41,7 @@ public sealed class ParserTester
             Assert.IsNotEmpty(restaurant.City);
             Assert.AreNotEqual(0, restaurant.Price);
             Assert.AreNotEqual(0, restaurant.Surcharge);
-            if (restaurant.Name == "DIJAŠKI DOM VIČ" || restaurant.Name == "BISTRO SITULA" || restaurant.Name == "GOSTILNA GODEC" || restaurant.Name == "KITAJSKA RESTAVRACIJA MING ZHU" || restaurant.Name == "PICERIJA PAVON" || restaurant.Name == "PRFECT MEALS - DOSTAVA" || restaurant.Name == "RESTAVRACIJA VRTNICA" || restaurant.Name == "U SUSHI")
+            if (exceptionNameArray.Contains(restaurant.Name))
                 continue;
             // if (restaurant.MenuItems.Count == 0) throw new Exception($"{restaurant.Name}, {restaurant.Address},{restaurant.City},{restaurant.Price}");
             Assert.IsNotEmpty(restaurant.MenuItems);

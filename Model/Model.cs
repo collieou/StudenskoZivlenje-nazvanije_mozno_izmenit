@@ -10,6 +10,17 @@ public interface IStorage
     UserData GetUserByRefreshTokenHash(string refreshTokenHash); // чтоб обновить токены, все методы токенов будут вызываться часто
     void SaveOrUpdateRefreshToken(string login, string refreshTokenHash, int expiresAt); // токен обновления, вызывается и для создания записи и для обновления, поле expiresAt в днях от UTC
     void DropRefreshToken(int id); // удалить запись о токене
+    
+    
+    /*
+    Грубо говоря, если есть значение по фильтру, оно обязательно, если нет, но совпадение поощаряется 
+     */
+    List<Restaurant> SearchRestaurants(string query, string? name, string? type, string? address, bool? delivery, int nameMatchPriority, int addressMatchPriority, int menuItemNameMatchPriority, int menuItemTypeMatchPriority); // поиск по совпадению полей + сортировка по совпадениям/фильтр если переданы в параметрах
+    List<Restaurant> SearchFavoriteRestaurants(string query, int userId, string? name, string? type, string? address, bool? delivery, int nameMatchPriority, int addressMatchPriority, int menuItemNameMatchPriority, int menuItemTypeMatchPriority);
+    
+    void AddRestaurantToUserPriorities(int restaurantId, int userId);
+    void RemoveRestaurantFromUserPriorities(int restaurantId, int userId);
+    List<Restaurant> GetAllRestaurantsFromUserPriorities(int userId);
 }
 
 public class Restaurant

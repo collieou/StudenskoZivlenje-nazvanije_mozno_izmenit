@@ -99,7 +99,7 @@ public class AuthController : ControllerBase
     {
         var userId = Convert.ToInt32(user.FindFirstValue(JwtRegisteredClaimNames.Sub));
             
-        storage.DropRefreshToken(userId); // по сути это бесполезно, если базе на таблице будет on delete cascade
+        storage.DropRefreshToken(userId); // по сути это бесполезно, если в базе на таблице будет on delete cascade
         storage.DeleteUser(userId);
             
         return NoContent();

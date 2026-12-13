@@ -50,4 +50,26 @@ public class SearchController : ControllerBase
         var rests = storage.SearchFavoriteRestaurants(query, Convert.ToInt32(user.FindFirstValue(JwtRegisteredClaimNames.Sub) ?? throw new Exception("empty user Id")), name, type, address, delivery, 2, 2, 3, 1);
         return Ok(rests);
     }
+
+    [Authorize]
+    [HttpGet("update")]
+    private IActionResult UpdateInternalData( // на всякий случай
+        ClaimsPrincipal user,
+        IStorage storage,
+        IParser parser
+    )
+    {
+        if (user.FindFirstValue(ClaimTypes.Role) == "user") return Unauthorized();
+
+        try
+        {
+            var restaurants = parser.ParseFromBasePage("https://www.studentska-prehrana.si/sl/restaurant");
+            
+            storage.SaveRestaurants(restaurants);
+        } catch (Exception e)
+        {
+            return BadRequest(e.Message);
+        }
+        return Ok();
+    }
 }

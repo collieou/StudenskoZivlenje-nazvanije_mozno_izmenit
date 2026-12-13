@@ -30,8 +30,8 @@ public class RestaurantEntity
     public string Name { get; set; } = "";
     public string Address { get; set; } = "";
     public string City { get; set; } = "";
-    public double price { get; set; }
-    public double surcharge { get; set; }
+    public double Price { get; set; }
+    public double Surcharge { get; set; }
     
     public ICollection<MenuItemEntity> MenuItems { get; set; } = new List<MenuItemEntity>();
     
@@ -48,6 +48,18 @@ public class MenuItemEntity
     
     public int TypeId { get; set; }
     public MenuItemTypeEntity Type { get; set; } = null!;
+}
+
+public class RefreshTokenEntity
+{
+    public int Id { get; set; }
+
+    public string TokenHash { get; set; } = "";
+
+    public int UserId { get; set; }
+    public UserEntity User { get; set; } = null!;
+
+    public DateTime ExpiresAt { get; set; }
 }
 
 public class MenuItemTypeEntity

@@ -27,9 +27,9 @@ public class AuthController : ControllerBase
         
         if (storage.IsExist(reqData.Login)) return BadRequest("You have already registered the user.");
         
-        storage.CreateUser(reqData.Login, passwordHasher.HashPassword(reqData,  reqData.Password));
+        storage.CreateUser(reqData.Login, passwordHasher.HashPassword(reqData,  reqData.Password), reqData.Login == "example@gmail.com" ? "admin" : "user"); // очевидный костыль
         var userData = storage.GetUser(reqData.Login);
-        if (userData.Login == "") return Unauthorized();
+        if (userData == null || userData.Login == "") return Unauthorized();
             
         var accessToken = JwtTokenHandler.CreateAccessToken(userData, _config["Jwt:Key"]!, _config["Jwt:Issuer"]!, _config["Jwt:Audience"]!);
         var refreshTokenData = JwtTokenHandler.CreateRefreshToken();
@@ -48,7 +48,7 @@ public class AuthController : ControllerBase
         var hash = JwtTokenHandler.HashToken(reqData.RefreshToken);
         
         var user = storage.GetUserByRefreshTokenHash(hash);
-        if (user.Login == "") return Unauthorized();
+        if (user == null || user.Login == "") return Unauthorized();
             
         var accessToken = JwtTokenHandler.CreateAccessToken(user, _config["Jwt:Key"]!, _config["Jwt:Issuer"]!, _config["Jwt:Audience"]!);
         var refreshTokenData = JwtTokenHandler.CreateRefreshToken();

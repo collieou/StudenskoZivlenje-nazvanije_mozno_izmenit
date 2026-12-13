@@ -11,7 +11,7 @@ public class Server
 {
     private readonly WebApplication _app;
 
-    public Server(string[] args, IStorage storage)
+    public Server(string[] args, IStorage storage, IParser parser)
     {
         var builder = WebApplication.CreateBuilder(args);
         var jwtKey = builder.Configuration["Jwt:Key"] 
@@ -30,6 +30,7 @@ public class Server
                 };
             });
         builder.Services.AddSingleton<IPasswordHasher<LoginRequest>, PasswordHasher<LoginRequest>>(); // хэширование
+        builder.Services.AddSingleton(parser);
         builder.Services.AddSingleton(storage);
         _app = builder.Build();
         

@@ -1,16 +1,16 @@
 using AngleSharp;
-using AngleSharp.Dom;
 using studenskoZivljenje.Model;
 
 namespace studenskoZivljenje.Services.Parser;
 
-public class Parser
+public class Parser : IParser
 {
     private static readonly HttpClient Cli = new ();
     private readonly IBrowsingContext _context = BrowsingContext.New(Configuration.Default);
 
-    public List<Restaurant> ParseFromBasePage(string html)
+    public List<Restaurant> ParseFromBasePage(string uri)
     {
+        var html = FetchHtml(uri);
         var document = _context.OpenAsync(req => req.Content(html)).Result;
         var restaurantsDivs = document.QuerySelectorAll("div.restaurant-row");
         List<string> htmls = [];
@@ -28,11 +28,7 @@ public class Parser
             };
             restaurants.Add(restaurant);
             
-            var path = div.GetAttribute("data-detailslink");
-            if (path is null)
-            {
-                path = div.QuerySelector("a")?.GetAttribute("href");
-            }
+            var path = div.GetAttribute("data-detailslink") ?? div.QuerySelector("a")?.GetAttribute("href");
             if (path is null) throw new Exception("empty menu path");
             var restaurantPage = FetchHtml("https://www.studentska-prehrana.si" + path);
             if (!string.IsNullOrEmpty(restaurantPage))
@@ -48,7 +44,7 @@ public class Parser
 
     private void ParseMenuForEachRestaurant(List<string> htmls, List<Restaurant> restaurants)
     {
-        for (int i = 0; i < htmls.Count; i++)
+        for (var i = 0; i < htmls.Count; i++)
         {
             var doc = _context.OpenAsync(req => req.Content(htmls[i])).Result;
             var menu = doc.QuerySelector("div#menu-list") ?? throw new Exception("empty menu");

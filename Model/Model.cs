@@ -3,15 +3,16 @@ namespace studenskoZivljenje.Model;
 public interface IStorage
 {
     bool IsExist(string login); // проверка есть ли пользователь с таким логином
-    void CreateUser(string login, string hashedPassword); // создать запись пользователя
-    UserData GetUser(string login); // передать полную структуру пользователя, без пустых полей
+    void CreateUser(string login, string hashedPassword, string role); // создать запись пользователя
+    UserData? GetUser(string login); // передать полную структуру пользователя, без пустых полей
     void DeleteUser(int id); // очевидно
     
-    UserData GetUserByRefreshTokenHash(string refreshTokenHash); // чтоб обновить токены, все методы токенов будут вызываться часто
+    UserData? GetUserByRefreshTokenHash(string refreshTokenHash); // чтоб обновить токены, все методы токенов будут вызываться часто
     void SaveOrUpdateRefreshToken(string login, string refreshTokenHash, int expiresAt); // токен обновления, вызывается и для создания записи и для обновления, поле expiresAt в днях от UTC
     void DropRefreshToken(int id); // удалить запись о токене
-    
-    
+
+    // void SaveRestaurant(Restaurant restaurant);
+    void SaveRestaurants(List<Restaurant> restaurants);
     /*
     Грубо говоря, если есть значение по фильтру, оно обязательно, если нет, но совпадение поощаряется 
      */
@@ -21,6 +22,11 @@ public interface IStorage
     void AddRestaurantToUserPriorities(int restaurantId, int userId);
     void RemoveRestaurantFromUserPriorities(int restaurantId, int userId);
     List<Restaurant> GetAllRestaurantsFromUserPriorities(int userId);
+}
+
+public interface IParser
+{
+    List<Restaurant> ParseFromBasePage(string uri);
 }
 
 public class Restaurant
@@ -40,7 +46,6 @@ public class MenuItem
 }
 
 public record UserData(int Id, string Login, string PasswordHash, string Role); // id надо будет поменять тип на uuid
-
 
 public abstract record LoginRequest(string Login, string Password);
 public abstract record RefreshRequest(string RefreshToken);

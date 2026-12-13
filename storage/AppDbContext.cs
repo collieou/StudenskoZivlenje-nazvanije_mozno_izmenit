@@ -9,6 +9,7 @@ public class AppDbContext : DbContext
     public DbSet<RestaurantEntity> Restaurants { get; set; }
     public DbSet<MenuItemEntity> MenuItems { get; set; }
     public DbSet<MenuItemTypeEntity> MenuItemTypes { get; set; }
+    public DbSet<RefreshTokenEntity> RefreshTokens { get; set; }
 
     protected override void OnConfiguring(
         DbContextOptionsBuilder optionsBuilder)

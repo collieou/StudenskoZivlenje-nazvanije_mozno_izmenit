@@ -62,4 +62,62 @@ public class Storage : IStorage
 
     public void DropRefreshToken(int id)
         => throw new NotImplementedException();
+
+    public List<Restaurant> SearchRestaurants(string query, string? name, string? type, string? address, bool? delivery, int nameMatchPriority,
+        int addressMatchPriority, int menuItemNameMatchPriority, int menuItemTypeMatchPriority)
+    {
+        throw new NotImplementedException();
+    }
+
+    public List<Restaurant> SearchFavoriteRestaurants(string query, int userId, string? name, string? type, string? address, bool? delivery,
+        int nameMatchPriority, int addressMatchPriority, int menuItemNameMatchPriority, int menuItemTypeMatchPriority)
+    {
+        throw new NotImplementedException();
+    }
+
+    public void AddRestaurantToUserPriorities(int restaurantId, int userId)
+    {
+        if (!_context.Users.Any(user => user.Id == userId)) throw new InvalidOperationException("User not found");
+        if (!_context.Restaurants.Any(rest => rest.Id == restaurantId)) throw new InvalidOperationException("Restaurant not found");
+
+        _context.UserRestaurants.Add(new UserRestaurantEntity
+            {
+                UserId = userId,
+                RestaurantId = restaurantId
+            }
+        );
+        _context.SaveChanges();
+    }
+
+    public void RemoveRestaurantFromUserPriorities(int restaurantId, int userId)
+    {
+        var entity =
+            _context.UserRestaurants.FirstOrDefault(rest => rest.RestaurantId == restaurantId && rest.UserId == userId)
+            ?? throw new InvalidOperationException("Relation not found");
+        
+        _context.UserRestaurants.Remove(entity);
+        _context.SaveChanges();
+    }
+
+    public List<Restaurant> GetAllRestaurantsFromUserPriorities(int userId)
+    {
+        var restaurants = _context.UserRestaurants
+            .Where(r => r.UserId == userId)
+            .Select(r => new Restaurant
+            {
+                Name = r.RestaurantEntity.Name,
+                Address = r.RestaurantEntity.Address,
+                City = r.RestaurantEntity.City,
+                
+                MenuItems = r.RestaurantEntity.MenuItems
+                    .Select(m => new MenuItem
+                    {
+                        Name = m.Name,
+                        Type = m.Type.Name
+                    })
+                    .ToList()
+            })
+            .ToList();
+        return restaurants;
+    }
 }

@@ -1,0 +1,59 @@
+using studenskoZivljenje.Model;
+
+namespace studenskoZivljenje.Storage;
+
+public class UserEntity
+{
+    public int Id { get; set; }
+
+    public string Login { get; set; } = "";
+
+    public string PasswordHash { get; set; } = "";
+
+    public string Role { get; set; } = "";
+    
+    public ICollection<UserRestaurantEntity> UserRestaurants { get; set; } = new List<UserRestaurantEntity>();
+}
+
+public class UserRestaurantEntity
+{
+    public int UserId { get; set; }
+    public UserEntity UserEntity { get; set; } = null!;
+    
+    public int RestaurantId { get; set; }
+    public RestaurantEntity RestaurantEntity { get; set; } = null!;
+}
+
+public class RestaurantEntity
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = "";
+    public string Address { get; set; } = "";
+    public string City { get; set; } = "";
+    public double price { get; set; }
+    public double surcharge { get; set; }
+    
+    public ICollection<MenuItemEntity> MenuItems { get; set; } = new List<MenuItemEntity>();
+    
+    public ICollection<UserRestaurantEntity> UserRestaurants { get; set; } = new List<UserRestaurantEntity>();
+}
+
+public class MenuItemEntity
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = "";
+    
+    public int RestaurantId { get; set; }
+    public Restaurant Restaurant { get; set; } = null!;
+    
+    public int TypeId { get; set; }
+    public MenuItemTypeEntity Type { get; set; } = null!;
+}
+
+public class MenuItemTypeEntity
+{
+    public int Id { get; set; }
+    public string Name { get; set; } = "";
+    
+    public ICollection<MenuItemEntity> MenuItem { get; set; } = new List<MenuItemEntity>();
+}

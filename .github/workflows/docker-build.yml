@@ -67,7 +67,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Build Docker image (lokalno, brez pusha)
-        run: docker build -t ${{ env.IMAGE_NAME }}:ci -f ./RGIS_API/Dockerfile .
+        run: docker build -t ${{ env.IMAGE_NAME }}:ci -f ./Dockerfile .
 
       - name: Start API container
         run: >

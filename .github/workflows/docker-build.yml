@@ -19,10 +19,10 @@ jobs:
       
     steps:
       - name: Checkout code
-        uses: actions/checkout@4
+        uses: actions/checkout@v4
         
       - name: Setup .Net
-        uses: actions/setup-dotnet@4
+        uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
         

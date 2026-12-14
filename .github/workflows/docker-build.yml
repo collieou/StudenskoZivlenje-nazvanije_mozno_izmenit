@@ -82,8 +82,8 @@ jobs:
             if curl -s -o /dev/null http://localhost:${{ env.API_PORT }}; then
               echo "API je pripravljen"; exit 0
             fi
-            echo "Čakam na API ($i/30)..."; sleep 2
-          done
+            echo "Čakam na API ($i/30)..."; sleep 4
+          done; exit 1
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -106,6 +106,16 @@ jobs:
           --reporters cli,junit,htmlextra
           --reporter-junit-export NewmanResults/newman-results.xml
           --reporter-htmlextra-export NewmanResults/newman-report.html
+          
+      - name: API logs
+        if: always()
+        run: |
+          docker ps -a
+          docker logs rgis-api
+
+      - name: Upload API logs
+        if: always()
+        run: docker logs rgis-api > api.log 2>&1
 
       - name: API container logs (ob napaki)
         if: failure()

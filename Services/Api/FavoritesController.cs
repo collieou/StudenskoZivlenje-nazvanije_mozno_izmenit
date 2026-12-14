@@ -1,4 +1,3 @@
-using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
@@ -6,7 +5,8 @@ using studenskoZivljenje.Model;
 
 namespace studenskoZivljenje.Services.Api;
 
-[Route("api/favorites/[controller]")]
+[ApiController]
+[Route("api/favorites")]
 public class FavoritesController : ControllerBase
 {
     private readonly IConfiguration _config;
@@ -15,43 +15,54 @@ public class FavoritesController : ControllerBase
 
     [Authorize]
     [HttpPost("add")]
-    private IActionResult AddRestaurant(
-        [FromQuery] int id,
-        ClaimsPrincipal user,
+    public IActionResult AddRestaurant(
+        [FromQuery] int? id,
         IStorage storage
     )
     {
+        if (id == null)
+        {
+            return BadRequest("empty id");
+        }
         if (id < 0 || id >= 500)
         {
             return BadRequest("Invalid id");
         }
-        storage.AddRestaurantToUserPriorities(id, Convert.ToInt32(user.FindFirst(JwtRegisteredClaimNames.Sub)));
+
+        try
+        {
+            storage.AddRestaurantToUserPriorities(id ?? 999,
+                Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier) ??
+                                throw new Exception("empty user Id")));
+        }
+        catch (Exception e)
+        {
+            return BadRequest(e.Message);
+        }
         return Created();
     }
     
     [Authorize]
     [HttpDelete("remove")]
-    private IActionResult RemoveRestaurant(
-        [FromQuery] int id,
-        ClaimsPrincipal user,
+    public IActionResult RemoveRestaurant(
+        [FromQuery] int? id,
         IStorage storage
     )
     {
-        if (id < 0 || id >= 500)
+        if (id == null || id < 0 || id >= 500)
         {
             return BadRequest("Invalid id");
         }
-        storage.RemoveRestaurantFromUserPriorities(id, Convert.ToInt32(user.FindFirst(JwtRegisteredClaimNames.Sub)));
+        storage.RemoveRestaurantFromUserPriorities(id ?? 999, Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? throw new Exception("empty user Id")));
         return NoContent();
     }
     
     [Authorize]
     [HttpGet("")]
-    private IActionResult GetAllRestaurants(
-        ClaimsPrincipal user,
+    public IActionResult GetAllRestaurants(
         IStorage storage
     )
     {
-        return Ok(storage.GetAllRestaurantsFromUserPriorities(Convert.ToInt32(user.FindFirst(JwtRegisteredClaimNames.Sub))));
+        return Ok(storage.GetAllRestaurantsFromUserPriorities(Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? throw new Exception("empty user Id"))));
     }
 }

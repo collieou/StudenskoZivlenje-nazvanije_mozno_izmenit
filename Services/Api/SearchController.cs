@@ -6,15 +6,17 @@ using studenskoZivljenje.Model;
 
 namespace studenskoZivljenje.Services.Api;
 
-[Route("api/[controller]")]
+[ApiController]
+[Route("api")]
 public class SearchController : ControllerBase
 {
     private readonly IConfiguration _config;
 
     public SearchController(IConfiguration config) => _config = config;
 
+    [AllowAnonymous]
     [HttpGet("search")]
-    private IActionResult Search(
+    public IActionResult Search(
         [FromQuery] string query,
         [FromQuery] string? name,
         [FromQuery] string? type,
@@ -33,13 +35,12 @@ public class SearchController : ControllerBase
     
     [Authorize]
     [HttpGet("search/favorites")]
-    private IActionResult SearchFavorites(
+    public IActionResult SearchFavorites(
         [FromQuery] string query,
         [FromQuery] string? name,
         [FromQuery] string? type,
         [FromQuery] string? address,
         [FromQuery] bool? delivery,
-        ClaimsPrincipal user,
         IStorage storage
     )
     {
@@ -47,19 +48,18 @@ public class SearchController : ControllerBase
         {
             return BadRequest("empty query");
         }
-        var rests = storage.SearchFavoriteRestaurants(query, Convert.ToInt32(user.FindFirstValue(JwtRegisteredClaimNames.Sub) ?? throw new Exception("empty user Id")), name, type, address, delivery, 2, 2, 3, 1);
+        var rests = storage.SearchFavoriteRestaurants(query, Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? throw new Exception("empty user Id")), name, type, address, delivery, 2, 2, 3, 1);
         return Ok(rests);
     }
 
     [Authorize]
     [HttpGet("update")]
-    private IActionResult UpdateInternalData( // на всякий случай
-        ClaimsPrincipal user,
+    public IActionResult UpdateInternalData( // на всякий случай
         IStorage storage,
         IParser parser
     )
     {
-        if (user.FindFirstValue(ClaimTypes.Role) == "user") return Unauthorized();
+        if (User.FindFirstValue(ClaimTypes.Role) == "user") return Unauthorized();
 
         try
         {

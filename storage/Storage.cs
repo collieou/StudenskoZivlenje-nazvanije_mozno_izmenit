@@ -113,6 +113,11 @@ public class Storage : IStorage
 
     public void SaveRestaurant(Restaurant restaurant)
     {
+        var types = _context.MenuItemTypes
+            .ToDictionary(t => t.Name, StringComparer.OrdinalIgnoreCase);
+
+        if (_context.Restaurants.Any(r => r.Name == restaurant.Name)) return;
+        
         var restaurantEntity = new RestaurantEntity
         {
             Name = restaurant.Name,
@@ -122,15 +127,20 @@ public class Storage : IStorage
             Surcharge = restaurant.Surcharge,
             MenuItems = restaurant.MenuItems.Select(m =>
             {
-                var type = _context.MenuItemTypes.FirstOrDefault(t => t.Name == m.Type);
+                if (!types.TryGetValue(m.Type, out var type))
+                {
+                    type = new MenuItemTypeEntity
+                    {
+                        Name = m.Type
+                    };
+
+                    types.Add(m.Type, type);
+                }
 
                 return new MenuItemEntity
                 {
                     Name = m.Name,
-                    Type = type ?? new MenuItemTypeEntity
-                    {
-                        Name = m.Type
-                    },
+                    Type = type
                 };
             }).ToList()
         };
@@ -146,6 +156,8 @@ public class Storage : IStorage
         
         foreach (var restaurant in restaurants)
         {
+            if (_context.Restaurants.Any(r => r.Name == restaurant.Name)) continue;
+            
             var restaurantEntity = new RestaurantEntity
             {
                 Name = restaurant.Name,
@@ -193,7 +205,7 @@ public class Storage : IStorage
         int nameMatchPriority, int addressMatchPriority, int menuItemNameMatchPriority, int menuItemTypeMatchPriority)
     {
         return Search(
-            _context.UserRestaurants.Where(u => u.UserId == userId).Select(r => r.RestaurantEntity),
+            _context.Restaurants.Where(r => r.UserRestaurants.Any(u => u.UserId == userId)),
             query, name, type, address, delivery,
             nameMatchPriority, addressMatchPriority,
             menuItemNameMatchPriority, menuItemTypeMatchPriority
@@ -204,6 +216,7 @@ public class Storage : IStorage
     {
         if (!_context.Users.Any(user => user.Id == userId)) throw new InvalidOperationException("User not found");
         if (!_context.Restaurants.Any(rest => rest.Id == restaurantId)) throw new InvalidOperationException("Restaurant not found");
+        if (_context.UserRestaurants.Any(ur => ur.UserId == userId && ur.RestaurantId == restaurantId)) throw new InvalidOperationException("Already in favorites");
 
         _context.UserRestaurants.Add(new UserRestaurantEntity
             {
@@ -272,7 +285,7 @@ public class Storage : IStorage
 
         if (delivery.HasValue)
             restaurants = restaurants.Where(r => 
-                r.Name.Contains("dostava", StringComparison.OrdinalIgnoreCase));
+                r.Name.ToLower().Contains("dostava"));
         
         var candidates = restaurants
             .Include(r => r.MenuItems)
@@ -296,7 +309,7 @@ public class Storage : IStorage
                     menuItemTypePriority
                 )
             })
-            .Where(x => terms.Length == 0)
+            .Where(x => terms.Length == 0 || x.Score > 0)
             .OrderByDescending(x => x.Score)
             .ThenBy(x => x.Restaurant.Name)
             .Select(x => new Restaurant

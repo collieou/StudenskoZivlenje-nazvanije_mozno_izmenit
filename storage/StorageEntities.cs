@@ -44,7 +44,7 @@ public class MenuItemEntity
     public string Name { get; set; } = "";
     
     public int RestaurantId { get; set; }
-    public Restaurant Restaurant { get; set; } = null!;
+    public RestaurantEntity Restaurant { get; set; } = null!;
     
     public int TypeId { get; set; }
     public MenuItemTypeEntity Type { get; set; } = null!;

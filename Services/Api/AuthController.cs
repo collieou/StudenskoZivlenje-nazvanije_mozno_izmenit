@@ -9,16 +9,18 @@ using studenskoZivljenje.Model;
 
 namespace studenskoZivljenje.Services.Api;
 
-[Route("/auth/[controller]")]
+[ApiController]
+[Route("auth")]
 public class AuthController : ControllerBase
 {
     private readonly IConfiguration _config;
 
     public AuthController(IConfiguration config) => _config = config;
     
+    [AllowAnonymous]
     [HttpPost("register")]
-    private IActionResult RegisterUser (
-        LoginRequest reqData,
+    public IActionResult RegisterUser (
+        [FromBody] LoginRequest reqData,
         IPasswordHasher<LoginRequest> passwordHasher,
         IStorage storage
         )
@@ -39,9 +41,10 @@ public class AuthController : ControllerBase
         return Created($"/users/{userData.Id}", new { accessToken, refreshToken = refreshTokenData.raw });
     }
     
+    [AllowAnonymous]
     [HttpGet("refresh")]
-    private IActionResult UpdateTokens (
-        RefreshRequest reqData,
+    public IActionResult UpdateTokens (
+        [FromBody] RefreshRequest reqData,
         IStorage storage
         )
     {
@@ -58,9 +61,10 @@ public class AuthController : ControllerBase
         return Created($"/users/{user.Id}", new { accessToken, refreshToken = refreshTokenData.raw });
     }
     
+    [AllowAnonymous]
     [HttpPost("login")]
-    private IActionResult LoginUser (
-        LoginRequest reqData,
+    public IActionResult LoginUser (
+        [FromBody] LoginRequest reqData,
         IPasswordHasher<LoginRequest> passwordHasher,
         IStorage storage
         )
@@ -81,23 +85,21 @@ public class AuthController : ControllerBase
     
     [Authorize]
     [HttpPost("logout")]
-    private OkResult LogoutUser (
-        IStorage storage,
-        ClaimsPrincipal user
+    public OkResult LogoutUser (
+        IStorage storage
         )
     {
-        storage.DropRefreshToken(Convert.ToInt32(user.FindFirstValue(JwtRegisteredClaimNames.Sub)));
+        storage.DropRefreshToken(Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier)));
         return Ok();
     }
     
     [Authorize]
     [HttpDelete("delete")]
-    private NoContentResult DeleteUser (
-        IStorage storage,
-        ClaimsPrincipal user
+    public NoContentResult DeleteUser (
+        IStorage storage
         )
     {
-        var userId = Convert.ToInt32(user.FindFirstValue(JwtRegisteredClaimNames.Sub));
+        var userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
             
         storage.DropRefreshToken(userId); // по сути это бесполезно, если в базе на таблице будет on delete cascade
         storage.DeleteUser(userId);

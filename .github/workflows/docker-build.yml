@@ -2,7 +2,7 @@ env:
   IMAGE_NAME : studensko_zivlenje_test
   AZURE_APP_NAME : studenskoZivlenje
   TEST_PROJECT : studenskoZivljenje.Tests
-  API_PORT : 8080
+  API_PORT : 5000
   POSTMAN_COLLECTION : Tests/ci.postman_collection.json
 
 on:

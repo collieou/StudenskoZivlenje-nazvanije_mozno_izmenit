@@ -32,12 +32,19 @@ jobs:
       - name: Build
         run: dotnet build ${{ env.TEST_PROJECT }} --configuration Release --no-restore
         
-      - name: run MSTest tests
+#      - name: run MSTest tests
+#        run: >
+#          dotnet test ${{ env.TEST_PROJECT }}
+#          --configuration Release --no-build
+#          --logger "trx;LogFileName=test-results.trx"
+#          --collect "Code Coverage;Format=cobertura"
+#          --results-directory ./TestResults
+      - name: Run MSTest tests
         run: >
-          dotnet test ${{ env.TEST_PROJECT }}
+          dotnet test --project ${{ env.TEST_PROJECT }}
           --configuration Release --no-build
-          --logger "trx;LogFileName=test-results.trx"
-          --collect "Code Coverage;Format=cobertura"
+          --report-trx --report-trx-filename test-results.trx
+          --coverage --coverage-output-format cobertura
           --results-directory ./TestResults
           
       - name: Test report

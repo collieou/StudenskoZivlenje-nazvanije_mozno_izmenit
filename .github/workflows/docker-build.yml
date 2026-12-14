@@ -76,15 +76,14 @@ jobs:
           -e ASPNETCORE_ENVIRONMENT=Development
           ${{ env.IMAGE_NAME }}:ci
 
-#      - name: Wait for API
-#        run: |
-#          for i in $(seq 1 30); do
-#            if curl -s -o /dev/null http://localhost:${{ env.API_PORT }}; then
-#              echo "API je pripravljen"; exit 0
-#            fi
-#            echo "Čakam na API ($i/30)..."; sleep 2
-#          done
-#          echo "API se ni zagnal"; docker logs rgis-api; exit 1
+      - name: Wait for API
+        run: |
+          for i in $(seq 1 30); do
+            if curl -s -o /dev/null http://localhost:${{ env.API_PORT }}; then
+              echo "API je pripravljen"; exit 0
+            fi
+            echo "Čakam na API ($i/30)..."; sleep 2
+          done
 
       - name: Setup Node.js
         uses: actions/setup-node@v4

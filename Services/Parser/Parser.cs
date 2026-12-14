@@ -15,7 +15,7 @@ public class Parser : IParser
         var restaurantsDivs = document.QuerySelectorAll("div.restaurant-row");
         List<string> htmls = [];
         List<Restaurant> restaurants = [];
-        restaurantsDivs.ToList().ForEach((div) =>
+        restaurantsDivs.ToList().ForEach(div =>
         {
             Restaurant restaurant = new Restaurant
             {

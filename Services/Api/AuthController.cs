@@ -42,7 +42,7 @@ public class AuthController : ControllerBase
     }
     
     [AllowAnonymous]
-    [HttpGet("refresh")]
+    [HttpPost("refresh")]
     public IActionResult UpdateTokens (
         [FromBody] RefreshRequest reqData,
         IStorage storage

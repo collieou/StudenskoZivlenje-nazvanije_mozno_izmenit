@@ -8,6 +8,11 @@ public class Storage : IStorage
 {
     private readonly AppDbContext _context = new ();
 
+    public Storage()
+    {
+        _context.Database.Migrate();
+    }
+
     public bool IsExist(string login)
     {
         return _context.Users.Any(user => user.Login == login);

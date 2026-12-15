@@ -31,8 +31,11 @@
               "    pm.expect(JSON.stringify(payload)).to.include(\"user\");",
               "    pm.collectionVariables.set(\"userId\", payload.sub);",
               "});",
-              "pm.collectionVariables.set(\"accessToken\", json.accessToken);",
-              "pm.collectionVariables.set(\"refreshToken\", json.refreshToken);"
+              "if (pm.response.code === 201) {",
+              "    const json = pm.response.json();",
+              "    pm.collectionVariables.set(\"accessToken\", json.accessToken);",
+              "    pm.collectionVariables.set(\"refreshToken\", json.refreshToken);",
+              "}"
             ]
           }
         },

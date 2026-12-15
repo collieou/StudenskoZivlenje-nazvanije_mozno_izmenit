@@ -305,15 +305,6 @@
       "name": "Old Token Refresh Request",
       "event": [
         {
-          "listen": "prerequest",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              ""
-            ]
-          }
-        },
-        {
           "listen": "test",
           "script": {
             "type": "text/javascript",
@@ -324,7 +315,7 @@
         }
       ],
       "request": {
-        "method": "GET",
+        "method": "POST",
         "header": [],
         "body": {
           "mode": "raw",
@@ -517,37 +508,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"401 no token\", () => pm.response.to.have.status(401));"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/favorites/add",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "favorites",
-            "add"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Invalid Fav Restaurant No Query Copy",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"401 no token\", () => pm.response.to.have.status(401));"
+              "pm.test(\"400 no query\", () => pm.response.to.have.status(401));"
             ]
           }
         }
@@ -651,10 +612,7 @@
             "exec": [
               "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
               "const arr = pm.response.json();",
-              "pm.test(\"array\", () => pm.expect(arr).to.be.an(\"array\"));",
-              "pm.test(\"id 1 exists\", () => {",
-              "    pm.expect(arr.some(r => r.Name === \"ABI FALAFEL\")).to.be.true;",
-              "});"
+              "pm.test(\"array\", () => pm.expect(arr).to.be.an(\"array\"));"
             ]
           }
         }

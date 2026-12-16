@@ -20,6 +20,8 @@ public class Storage : IStorage
 
     public void CreateUser(string login, string hashedPassword, string role)
     {
+        if (IsExist(login)) return;
+        
         var user = new UserEntity
         {
             Login = login,
@@ -107,7 +109,7 @@ public class Storage : IStorage
 
     public void DropRefreshToken(int id)
     {
-        var token = _context.RefreshTokens.Find(id);
+        var token = _context.RefreshTokens.FirstOrDefault(t => t.UserId == id);
 
         if (token == null)
             return;

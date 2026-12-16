@@ -11,7 +11,7 @@ public class Server
 {
     private readonly WebApplication _app;
 
-    public Server(string[] args, IStorage storage, IParser parser)
+    public Server(string[] args, IStorage storage, IParserAsync parser)
     {
         var builder = WebApplication.CreateBuilder(args);
         var jwtKey = builder.Configuration["Jwt:Key"] 
@@ -39,5 +39,5 @@ public class Server
         _app.MapControllers();
     }
 
-    public Task Run() => _app.RunAsync();
+    public async Task RunAsync() => await _app.RunAsync();
 }

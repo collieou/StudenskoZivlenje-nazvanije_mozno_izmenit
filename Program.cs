@@ -4,16 +4,17 @@ using studenskoZivljenje.Storage;
 
 public static class Program
 {
-    public static void Main(string[] args)
+    public static async Task Main(string[] args)
     {
         var parser = new Parser();
         try
         {
-            var restaurants = parser.ParseFromBasePage("https://www.studentska-prehrana.si/sl/restaurant");
+            var parseTask = parser.ParseFromBasePageAsync("https://www.studentska-prehrana.si/sl/restaurant");
             var storage = new Storage();
-            storage.SaveRestaurants(restaurants);
             var srv = new Server(args, storage, parser);
-            srv.Run().GetAwaiter().GetResult();
+            var serverTask = srv.RunAsync();
+            var storageTask = storage.SaveRestaurantsAsync(await parseTask);
+            await Task.WhenAll(storageTask, serverTask);
         } catch (Exception ex)
         {
             Console.WriteLine(ex);

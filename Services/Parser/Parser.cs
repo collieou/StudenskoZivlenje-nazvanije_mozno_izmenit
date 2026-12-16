@@ -3,19 +3,19 @@ using studenskoZivljenje.Model;
 
 namespace studenskoZivljenje.Services.Parser;
 
-public class Parser : IParser
+public class Parser : IParserAsync
 {
     private static readonly HttpClient Cli = new ();
     private readonly IBrowsingContext _context = BrowsingContext.New(Configuration.Default);
 
-    public List<Restaurant> ParseFromBasePage(string uri)
+    public async Task<List<Restaurant>> ParseFromBasePageAsync(string uri)
     {
-        var html = FetchHtml(uri);
-        var document = _context.OpenAsync(req => req.Content(html)).Result;
+        var html = await FetchHtmlAsync(uri);
+        var document = await _context.OpenAsync(req => req.Content(html));
         var restaurantsDivs = document.QuerySelectorAll("div.restaurant-row");
         List<string> htmls = [];
         List<Restaurant> restaurants = [];
-        restaurantsDivs.ToList().ForEach(div =>
+        foreach (var div in restaurantsDivs)
         {
             Restaurant restaurant = new Restaurant
             {
@@ -30,23 +30,23 @@ public class Parser : IParser
             
             var path = div.GetAttribute("data-detailslink") ?? div.QuerySelector("a")?.GetAttribute("href");
             if (path is null) throw new Exception("empty menu path");
-            var restaurantPage = FetchHtml("https://www.studentska-prehrana.si" + path);
+            var restaurantPage = await FetchHtmlAsync("https://www.studentska-prehrana.si" + path);
             if (!string.IsNullOrEmpty(restaurantPage))
                 htmls.Add(restaurantPage);
             else
             {
                 throw new Exception("empty menu html");
             }
-        });
-        ParseMenuForEachRestaurant(htmls, restaurants);
+        }
+        await ParseMenuForEachRestaurant(htmls, restaurants);
         return restaurants;
     }
 
-    private void ParseMenuForEachRestaurant(List<string> htmls, List<Restaurant> restaurants)
+    private async Task ParseMenuForEachRestaurant(List<string> htmls, List<Restaurant> restaurants)
     {
         for (var i = 0; i < htmls.Count; i++)
         {
-            var doc = _context.OpenAsync(req => req.Content(htmls[i])).Result;
+            var doc = await _context.OpenAsync(req => req.Content(htmls[i]));
             var menu = doc.QuerySelector("div#menu-list") ?? throw new Exception("empty menu");
             var items = menu.QuerySelectorAll("div.shadow-wrapper");
             
@@ -66,13 +66,13 @@ public class Parser : IParser
         }
     }
     
-    public static string FetchHtml(string url)
+    public static async Task<string> FetchHtmlAsync(string url)
     {
-        var response = Cli.GetAsync(url).Result;
+        var response = await Cli.GetAsync(url);
         try
         {
             response.EnsureSuccessStatusCode();
-            var html = response.Content.ReadAsStringAsync().Result;
+            var html = await response.Content.ReadAsStringAsync();
             return html.Length == 0 ? throw new Exception($"empty html by path: {url}") : html;
         }
         catch (Exception e)

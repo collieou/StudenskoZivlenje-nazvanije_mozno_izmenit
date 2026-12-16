@@ -8,20 +8,20 @@ using Microsoft.VisualStudio.TestTools.UnitTesting;
 public sealed class ParserTester
 {
     [TestMethod]
-    public void Test_HtmlFetcher()
+    public async Task Test_HtmlFetcher()
     {
-        var text = File.ReadAllText("../../../example.html");
+        var text = await File.ReadAllTextAsync("../../../example.html");
         Assert.IsFalse(string.IsNullOrEmpty(text));
-        var fromFunc = Parser.FetchHtml("https://example.com");
+        var fromFunc = await Parser.FetchHtmlAsync("https://example.com");
         Assert.IsFalse(string.IsNullOrEmpty(fromFunc));
         Assert.AreEqual(text, fromFunc);
     }
     
     [TestMethod]
-    public void Test_RestaurantParser()
+    public async Task Test_RestaurantParser()
     {
         var parser = new Parser();
-        var restaurants = parser.ParseFromBasePage("https://www.studentska-prehrana.si/sl/restaurant");
+        var restaurants = await parser.ParseFromBasePageAsync("https://www.studentska-prehrana.si/sl/restaurant");
         Assert.IsNotEmpty(restaurants);
         Assert.HasCount(353, restaurants);
         // List<string> exceptionNameArray = [

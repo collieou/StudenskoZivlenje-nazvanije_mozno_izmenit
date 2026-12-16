@@ -7,38 +7,41 @@ public sealed class StorageUserTester
     private readonly Storage.Storage _storage = new ();
     
     [TestMethod]
-    public void Test_UserCreation()
+    [DoNotParallelize]
+    public async Task Test_UserCreation()
     {
         const string testMail = "example@gmail.com";
-        _storage.CreateUser(testMail, "", "user");
-        Assert.IsTrue(_storage.IsExist(testMail));
-        var user = _storage.GetUser(testMail);
+        await _storage.CreateUserAsync(testMail, "", "user");
+        Assert.IsTrue(await _storage.IsExistAsync(testMail));
+        var user = await _storage.GetUserAsync(testMail);
         Assert.IsNotNull(user);
         Assert.AreEqual(testMail, user.Login);
     }
     
     [TestMethod]
-    public void Test_UserDeletion()
+    [DoNotParallelize]
+    public async Task Test_UserDeletion()
     {
         const string testMail = "example@gmail.com";
-        _storage.CreateUser(testMail, "", "user");
-        var user = _storage.GetUser(testMail);
+        await _storage.CreateUserAsync(testMail, "", "user");
+        var user = await _storage.GetUserAsync(testMail);
         Assert.IsNotNull(user);
-        _storage.DeleteUser(user.Id);
-        Assert.IsFalse(_storage.IsExist(testMail));
+        await _storage.DeleteUserAsync(user.Id);
+        Assert.IsFalse(await _storage.IsExistAsync(testMail));
     }
     
     [TestMethod]
-    public void Test_UserRole()
+    [DoNotParallelize]
+    public async Task Test_UserRole()
     {
         const string testMail = "not_admin_email@gmail.com";
         const string expectedRole = "user";
-        _storage.CreateUser(testMail, "", expectedRole);
-        Assert.IsTrue(_storage.IsExist(testMail));
-        var user = _storage.GetUser(testMail);
+        await _storage.CreateUserAsync(testMail, "", expectedRole);
+        Assert.IsTrue(await _storage.IsExistAsync(testMail));
+        var user = await _storage.GetUserAsync(testMail);
         Assert.IsNotNull(user);
         Assert.AreEqual(expectedRole, user.Role);
-        _storage.DeleteUser(user.Id);
-        Assert.IsFalse(_storage.IsExist(testMail));
+        await _storage.DeleteUserAsync(user.Id);
+        Assert.IsFalse(await _storage.IsExistAsync(testMail));
     }
 }

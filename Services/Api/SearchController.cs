@@ -56,18 +56,18 @@ public class SearchController : ControllerBase
 
     [Authorize]
     [HttpGet("update")]
-    public IActionResult UpdateInternalData( // на всякий случай
+    public async Task<IActionResult> UpdateInternalData( // на всякий случай
         IStorage storage,
-        IParser parser
+        IParserAsync parser
     )
     {
         if (User.FindFirstValue(ClaimTypes.Role) == "user") return Unauthorized();
 
         try
         {
-            var restaurants = parser.ParseFromBasePage("https://www.studentska-prehrana.si/sl/restaurant");
+            var restaurants = await parser.ParseFromBasePageAsync("https://www.studentska-prehrana.si/sl/restaurant");
             
-            storage.SaveRestaurants(restaurants);
+            await storage.SaveRestaurantsAsync(restaurants);
         } catch (Exception e)
         {
             return BadRequest(e.Message);

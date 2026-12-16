@@ -7,26 +7,26 @@ public class StorageTokenTester
 {
     private readonly Storage.Storage _storage = new ();
     [TestMethod]
-    public void TestStorageToken()
+    public async Task TestStorageToken()
     {
         const string login = "email@.gmail.com";
         const string password = "password";
-        _storage.CreateUser(login, password, "user");
-        var userData = _storage.GetUser(login);
+        await _storage.CreateUserAsync(login, password, "user");
+        var userData = await _storage.GetUserAsync(login);
         Assert.IsNotNull(userData);
         
         var accessToken = JwtTokenHandler.CreateAccessToken(userData, "9d71a96c5fc12db494fc02c14cd4b2b2", "", "");
         var refreshTokenData = JwtTokenHandler.CreateRefreshToken();
         
-        _storage.SaveOrUpdateRefreshToken(login, refreshTokenData.hash, 30);
+        await _storage.SaveOrUpdateRefreshTokenAsync(login, refreshTokenData.hash, 30);
         var user = _storage.GetUserByRefreshTokenHash(refreshTokenData.hash);
         Assert.IsNotNull(user);
         Assert.AreEqual(login, user.Login);
         
-        _storage.DropRefreshToken(user.Id);
+        await _storage.DropRefreshTokenAsync(user.Id);
         Assert.IsNull(_storage.GetUserByRefreshTokenHash(refreshTokenData.hash));
         
-        _storage.DeleteUser(user.Id);
-        Assert.IsFalse(_storage.IsExist(login));
+        await _storage.DeleteUserAsync(user.Id);
+        Assert.IsFalse(await _storage.IsExistAsync(login));
     }
 }

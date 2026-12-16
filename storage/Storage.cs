@@ -13,14 +13,14 @@ public class Storage : IStorage
         _context.Database.Migrate();
     }
 
-    public bool IsExist(string login)
+    public Task<bool> IsExistAsync(string login)
     {
-        return _context.Users.Any(user => user.Login == login);
+        return _context.Users.AnyAsync(user => user.Login == login);
     }
 
-    public void CreateUser(string login, string hashedPassword, string role)
+    public async Task CreateUserAsync(string login, string hashedPassword, string role)
     {
-        if (IsExist(login)) return;
+        if (await IsExistAsync(login)) return;
         
         var user = new UserEntity
         {
@@ -30,12 +30,12 @@ public class Storage : IStorage
         };
 
         _context.Users.Add(user);
-        _context.SaveChanges();
+        await _context.SaveChangesAsync();
     }
 
-    public UserData? GetUser(string login)
+    public async Task<UserData?> GetUserAsync(string login)
     {
-        var user = _context.Users.FirstOrDefault(user => user.Login == login);
+        var user = await _context.Users.FirstOrDefaultAsync(user => user.Login == login);
 
         if (user == null)
         {
@@ -50,14 +50,14 @@ public class Storage : IStorage
         );
     }
 
-    public void DeleteUser(int id)
+    public async Task DeleteUserAsync(int id)
     {
-        var user = _context.Users.Find(id);
+        var user = await _context.Users.FindAsync(id);
 
         if (user != null)
         {
             _context.Users.Remove(user);
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
         }
     }
 
@@ -81,12 +81,14 @@ public class Storage : IStorage
         );
     }
 
-    public void SaveOrUpdateRefreshToken(string login, string refreshTokenHash, int expiresAt)
+    public async Task SaveOrUpdateRefreshTokenAsync(string login, string refreshTokenHash, int expiresAt)
     {
-        var token = _context.RefreshTokens
-            .FirstOrDefault(t => t.User.Login == login);
+        var tokenTask = _context.RefreshTokens
+            .FirstOrDefaultAsync(t => t.User.Login == login);
 
         var expirationDate = DateTime.UtcNow.AddDays(expiresAt);
+        
+        var token = await tokenTask;
 
         if (token == null)
         {
@@ -104,18 +106,18 @@ public class Storage : IStorage
         token.TokenHash = refreshTokenHash;
         token.ExpiresAt = expirationDate;
 
-        _context.SaveChanges();
+        await _context.SaveChangesAsync();
     }
 
-    public void DropRefreshToken(int id)
+    public async Task DropRefreshTokenAsync(int id)
     {
-        var token = _context.RefreshTokens.FirstOrDefault(t => t.UserId == id);
+        var token = await _context.RefreshTokens.FirstOrDefaultAsync(t => t.UserId == id);
 
         if (token == null)
             return;
 
         _context.RefreshTokens.Remove(token);
-        _context.SaveChanges();
+        await _context.SaveChangesAsync();
     }
 
     public void SaveRestaurant(Restaurant restaurant)
@@ -156,14 +158,14 @@ public class Storage : IStorage
         _context.SaveChanges();
     }
 
-    public void SaveRestaurants(List<Restaurant> restaurants)
+    public async Task SaveRestaurantsAsync(List<Restaurant> restaurants)
     {
-        var types = _context.MenuItemTypes
-            .ToDictionary(t => t.Name, StringComparer.OrdinalIgnoreCase);
+        var types = await _context.MenuItemTypes
+            .ToDictionaryAsync(t => t.Name, StringComparer.OrdinalIgnoreCase);
         
         foreach (var restaurant in restaurants)
         {
-            if (_context.Restaurants.Any(r => r.Name == restaurant.Name)) continue;
+            if (await _context.Restaurants.AnyAsync(r => r.Name == restaurant.Name)) continue;
             
             var restaurantEntity = new RestaurantEntity
             {
@@ -194,7 +196,7 @@ public class Storage : IStorage
             
             _context.Restaurants.Add(restaurantEntity);
         }
-        _context.SaveChanges();
+        await _context.SaveChangesAsync();
     }
 
     public List<Restaurant> SearchRestaurants(string query, string? name, string? type, string? address, string? city, bool? delivery, int nameMatchPriority,
@@ -219,11 +221,11 @@ public class Storage : IStorage
         );
     }
 
-    public void AddRestaurantToUserPriorities(int restaurantId, int userId)
+    public async Task AddRestaurantToUserPrioritiesAsync(int restaurantId, int userId)
     {
-        if (!_context.Users.Any(user => user.Id == userId)) throw new InvalidOperationException("User not found");
-        if (!_context.Restaurants.Any(rest => rest.Id == restaurantId)) throw new InvalidOperationException("Restaurant not found");
-        if (_context.UserRestaurants.Any(ur => ur.UserId == userId && ur.RestaurantId == restaurantId)) throw new InvalidOperationException("Already in favorites");
+        if (!await _context.Users.AnyAsync(user => user.Id == userId)) throw new InvalidOperationException("User not found");
+        if (!await _context.Restaurants.AnyAsync(rest => rest.Id == restaurantId)) throw new InvalidOperationException("Restaurant not found");
+        if (await _context.UserRestaurants.AnyAsync(ur => ur.UserId == userId && ur.RestaurantId == restaurantId)) throw new InvalidOperationException("Already in favorites");
 
         _context.UserRestaurants.Add(new UserRestaurantEntity
             {
@@ -231,17 +233,17 @@ public class Storage : IStorage
                 RestaurantId = restaurantId
             }
         );
-        _context.SaveChanges();
+        await _context.SaveChangesAsync();
     }
 
-    public void RemoveRestaurantFromUserPriorities(int restaurantId, int userId)
+    public async Task RemoveRestaurantFromUserPrioritiesAsync(int restaurantId, int userId)
     {
-        var entity =
-            _context.UserRestaurants.FirstOrDefault(rest => rest.RestaurantId == restaurantId && rest.UserId == userId)
+        var entity = await
+            _context.UserRestaurants.FirstOrDefaultAsync(rest => rest.RestaurantId == restaurantId && rest.UserId == userId)
             ?? throw new InvalidOperationException("Relation not found");
         
         _context.UserRestaurants.Remove(entity);
-        _context.SaveChanges();
+        await _context.SaveChangesAsync();
     }
 
     public List<Restaurant> GetAllRestaurantsFromUserPriorities(int userId)

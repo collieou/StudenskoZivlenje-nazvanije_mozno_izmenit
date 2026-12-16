@@ -23,7 +23,7 @@ public class Parser : IParser
                 Address = div.GetAttribute("data-naslov") ?? "",
                 City = div.GetAttribute("data-city") ?? "",
                 Price = Convert.ToDouble(div.GetAttribute("data-cena") ?? "-1"),
-                Surcharge = Convert.ToDouble(div.GetAttribute("data-doplacila") ?? "-1"),
+                Surcharge = Convert.ToDouble(div.GetAttribute("data-doplacilo") ?? "-1"),
                 MenuItems = []
             };
             restaurants.Add(restaurant);

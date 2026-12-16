@@ -21,6 +21,7 @@ public sealed class StorageUserTester
     public void Test_UserDeletion()
     {
         const string testMail = "example@gmail.com";
+        _storage.CreateUser(testMail, "", "user");
         var user = _storage.GetUser(testMail);
         Assert.IsNotNull(user);
         _storage.DeleteUser(user.Id);

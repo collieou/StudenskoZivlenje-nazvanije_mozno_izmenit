@@ -12,6 +12,8 @@
         <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="10.0.0" />
         <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.13" />
         <Compile Remove="studenskoZivljenje.Tests/**/*.cs" />
+        <Content Remove="studenskoZivljenje.Tests/**/*" />
+        <None Remove="studenskoZivljenje.Tests/**/*" />
         <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.*">
           <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
           <PrivateAssets>all</PrivateAssets>

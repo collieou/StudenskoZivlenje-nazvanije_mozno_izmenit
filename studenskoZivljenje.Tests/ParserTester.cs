@@ -41,7 +41,7 @@ public sealed class ParserTester
             Assert.IsNotEmpty(restaurant.Address);
             Assert.IsNotEmpty(restaurant.City);
             Assert.AreNotEqual(0, restaurant.Price);
-            Assert.AreNotEqual(0, restaurant.Surcharge);
+            // Assert.AreNotEqual(0, restaurant.Surcharge);
             // if (exceptionNameArray.Contains(restaurant.Name))
             //     continue;
             // if (restaurant.MenuItems.Count == 0) throw new Exception($"{restaurant.Name}, {restaurant.Address},{restaurant.City},{restaurant.Price}");

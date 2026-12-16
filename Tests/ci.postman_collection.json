@@ -508,7 +508,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"400 no query\", () => pm.response.to.have.status(401));"
+              "pm.test(\"400 no query\", () => pm.response.to.have.status(400));"
             ]
           }
         }

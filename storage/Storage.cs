@@ -195,23 +195,23 @@ public class Storage : IStorage
         _context.SaveChanges();
     }
 
-    public List<Restaurant> SearchRestaurants(string query, string? name, string? type, string? address, bool? delivery, int nameMatchPriority,
+    public List<Restaurant> SearchRestaurants(string query, string? name, string? type, string? address, string? city, bool? delivery, int nameMatchPriority,
         int addressMatchPriority, int menuItemNameMatchPriority, int menuItemTypeMatchPriority)
     {
         return Search(
             _context.Restaurants,
-            query, name, type, address, delivery,
+            query, name, type, address, city, delivery,
             nameMatchPriority, addressMatchPriority,
             menuItemNameMatchPriority, menuItemTypeMatchPriority
         );
     }
 
-    public List<Restaurant> SearchFavoriteRestaurants(string query, int userId, string? name, string? type, string? address, bool? delivery,
+    public List<Restaurant> SearchFavoriteRestaurants(string query, int userId, string? name, string? type, string? address, string? city, bool? delivery,
         int nameMatchPriority, int addressMatchPriority, int menuItemNameMatchPriority, int menuItemTypeMatchPriority)
     {
         return Search(
             _context.Restaurants.Where(r => r.UserRestaurants.Any(u => u.UserId == userId)),
-            query, name, type, address, delivery,
+            query, name, type, address, city, delivery,
             nameMatchPriority, addressMatchPriority,
             menuItemNameMatchPriority, menuItemTypeMatchPriority
         );
@@ -272,6 +272,7 @@ public class Storage : IStorage
         string? name,
         string? type,
         string? address,
+        string? city,
         bool? delivery,
         int namePriority,
         int addressPriority,
@@ -283,17 +284,21 @@ public class Storage : IStorage
 
         if (!string.IsNullOrWhiteSpace(address))
             restaurants = restaurants.Where(r => r.Address == address);
+        
+        if (!string.IsNullOrWhiteSpace(city))
+            restaurants = restaurants.Where(r => r.City.ToLower() == city.ToLower()); // может стоит перенести в индексацию
 
         if (!string.IsNullOrWhiteSpace(type))
-            restaurants = restaurants.Where(r =>
-                r.MenuItems.Any(m => m.Type.Name == type));
+            restaurants = restaurants
+                .Where(r => r.MenuItems.Any(m => m.Type.Name == type));
 
         if (delivery.HasValue)
             restaurants = restaurants.Where(r => 
                 r.Name.ToLower().Contains("dostava"));
         
         var candidates = restaurants
-            .Include(r => r.MenuItems)
+            .Include(r => r.MenuItems
+                    .Where(m => string.IsNullOrWhiteSpace(type) || m.Type.Name == type))
                 .ThenInclude(m => m.Type)
             .ToList();
 

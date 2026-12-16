@@ -16,8 +16,8 @@ public interface IStorage
     /*
     Грубо говоря, если есть значение по фильтру, оно обязательно, если нет, но совпадение поощаряется 
      */
-    List<Restaurant> SearchRestaurants(string query, string? name, string? type, string? address, bool? delivery, int nameMatchPriority, int addressMatchPriority, int menuItemNameMatchPriority, int menuItemTypeMatchPriority); // поиск по совпадению полей + сортировка по совпадениям/фильтр если переданы в параметрах
-    List<Restaurant> SearchFavoriteRestaurants(string query, int userId, string? name, string? type, string? address, bool? delivery, int nameMatchPriority, int addressMatchPriority, int menuItemNameMatchPriority, int menuItemTypeMatchPriority);
+    List<Restaurant> SearchRestaurants(string query, string? name, string? type, string? address, string? city, bool? delivery, int nameMatchPriority, int addressMatchPriority, int menuItemNameMatchPriority, int menuItemTypeMatchPriority); // поиск по совпадению полей + сортировка по совпадениям/фильтр если переданы в параметрах
+    List<Restaurant> SearchFavoriteRestaurants(string query, int userId, string? name, string? type, string? address, string? city, bool? delivery, int nameMatchPriority, int addressMatchPriority, int menuItemNameMatchPriority, int menuItemTypeMatchPriority);
     
     void AddRestaurantToUserPriorities(int restaurantId, int userId);
     void RemoveRestaurantFromUserPriorities(int restaurantId, int userId);

@@ -21,6 +21,7 @@ public class SearchController : ControllerBase
         [FromQuery] string? name,
         [FromQuery] string? type,
         [FromQuery] string? address,
+        [FromQuery] string? city,
         [FromQuery] bool? delivery,
         IStorage storage
     )
@@ -29,7 +30,7 @@ public class SearchController : ControllerBase
         {
             return BadRequest("empty query");
         }
-        var rests = storage.SearchRestaurants(query, name, type, address, delivery, 2, 2, 3, 1);
+        var rests = storage.SearchRestaurants(query, name, type, address, city, delivery, 2, 2, 3, 1);
         return Ok(rests);
     }
     
@@ -40,6 +41,7 @@ public class SearchController : ControllerBase
         [FromQuery] string? name,
         [FromQuery] string? type,
         [FromQuery] string? address,
+        [FromQuery] string? city,
         [FromQuery] bool? delivery,
         IStorage storage
     )
@@ -48,7 +50,7 @@ public class SearchController : ControllerBase
         {
             return BadRequest("empty query");
         }
-        var rests = storage.SearchFavoriteRestaurants(query, Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? throw new Exception("empty user Id")), name, type, address, delivery, 2, 2, 3, 1);
+        var rests = storage.SearchFavoriteRestaurants(query, Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? throw new Exception("empty user Id")), name, type, address, city, delivery, 2, 2, 3, 1);
         return Ok(rests);
     }
 

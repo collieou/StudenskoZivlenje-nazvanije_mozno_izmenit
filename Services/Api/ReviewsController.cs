@@ -70,7 +70,7 @@ public class ReviewsController : ControllerBase
         }
         catch (Exception e)
         {
-            return Problem(e.Message);
+            return BadRequest(e.Message);
         }
     }
     

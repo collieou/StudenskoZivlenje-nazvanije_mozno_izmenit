@@ -411,6 +411,15 @@ public class Storage : IStorage
     {
         var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == userId) ?? throw new InvalidOperationException("User not found");
         if (!await _context.MenuItems.AnyAsync(m => m.Id == foodId)) throw new InvalidOperationException("Food not found");
+        var possibleExist =
+            await _context.UserMenuItemsRatings.FirstOrDefaultAsync(um =>
+                um.UserId == userId && um.MenuItemId == foodId);
+        if (possibleExist != null)
+        {
+            possibleExist.Rating = rate;
+            await _context.SaveChangesAsync();
+            return;
+        }
 
         await _context.UserMenuItemsRatings.AddAsync(new UserMenuItemsRatingEntity
         {

@@ -86,15 +86,6 @@
               "pm.test(\"400 Bad Request Status Code\", () => pm.response.to.have.status(400));"
             ]
           }
-        },
-        {
-          "listen": "prerequest",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              ""
-            ]
-          }
         }
       ],
       "request": {
@@ -419,7 +410,7 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"200 valid rate\", () => pm.response.to.have.status(200));",
-              "pm.test(\"response 0.0 < x <= 5.0\", () => pm.expect(json.rating).to.be.within(0, 5));"
+              "pm.test(\"response 1.0 < x <= 5.0\", () => pm.expect(json().rating).to.be.within(1, 5));"
             ]
           }
         }
@@ -625,7 +616,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"400 no query\", () => pm.response.to.have.status(401));"
+              "pm.test(\"400 no query\", () => pm.response.to.have.status(400));"
             ]
           }
         }

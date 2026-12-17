@@ -406,4 +406,38 @@ public class Storage : IStorage
 
         return score;
     }
+
+    public async Task RateRestaurantFoodAsync(int userId, int foodId, double rate)
+    {
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == userId) ?? throw new InvalidOperationException("User not found");
+        if (!await _context.MenuItems.AnyAsync(m => m.Id == foodId)) throw new InvalidOperationException("Food not found");
+
+        await _context.UserMenuItemsRatings.AddAsync(new UserMenuItemsRatingEntity
+        {
+            UserId = user.Id,
+            MenuItemId = foodId,
+            Rating = rate
+        });
+        
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task<List<FoodRating>> GetAllMyReviewsAsync(int userId)
+    {
+        return await _context.UserMenuItemsRatings.Where(m => m.UserId == userId)
+            .Select(um => new FoodRating
+            {
+                item = new MenuItem
+                {
+                    Name = um.MenuItemEntity.Name,
+                    Type = um.MenuItemEntity.Type.Name
+                },
+                Rating = um.Rating
+            }).ToListAsync();
+    }
+
+    public async Task<double> GetAvgRatingAsync(int foodId)
+    {
+        return await _context.UserMenuItemsRatings.Where(um => um.MenuItemId == foodId).AverageAsync(um => um.Rating);
+    }
 }

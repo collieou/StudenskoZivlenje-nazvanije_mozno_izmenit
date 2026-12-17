@@ -132,6 +132,24 @@ namespace studenskoZivljenje.Migrations
                     b.ToTable("Users");
                 });
 
+            modelBuilder.Entity("studenskoZivljenje.Storage.UserMenuItemsRatingEntity", b =>
+                {
+                    b.Property<int>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("MenuItemId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("Rating")
+                        .HasColumnType("REAL");
+
+                    b.HasKey("UserId", "MenuItemId");
+
+                    b.HasIndex("MenuItemId");
+
+                    b.ToTable("UserMenuItemsRatings");
+                });
+
             modelBuilder.Entity("studenskoZivljenje.Storage.UserRestaurantEntity", b =>
                 {
                     b.Property<int>("UserId")
@@ -177,6 +195,25 @@ namespace studenskoZivljenje.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("studenskoZivljenje.Storage.UserMenuItemsRatingEntity", b =>
+                {
+                    b.HasOne("studenskoZivljenje.Storage.MenuItemEntity", "MenuItemEntity")
+                        .WithMany()
+                        .HasForeignKey("MenuItemId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("studenskoZivljenje.Storage.UserEntity", "UserEntity")
+                        .WithMany("UserMenuItemsRatings")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("MenuItemEntity");
+
+                    b.Navigation("UserEntity");
+                });
+
             modelBuilder.Entity("studenskoZivljenje.Storage.UserRestaurantEntity", b =>
                 {
                     b.HasOne("studenskoZivljenje.Storage.RestaurantEntity", "RestaurantEntity")
@@ -210,6 +247,8 @@ namespace studenskoZivljenje.Migrations
 
             modelBuilder.Entity("studenskoZivljenje.Storage.UserEntity", b =>
                 {
+                    b.Navigation("UserMenuItemsRatings");
+
                     b.Navigation("UserRestaurants");
                 });
 #pragma warning restore 612, 618

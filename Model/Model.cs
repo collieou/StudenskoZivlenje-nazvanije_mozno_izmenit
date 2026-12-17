@@ -22,6 +22,10 @@ public interface IStorage
     Task AddRestaurantToUserPrioritiesAsync(int restaurantId, int userId);
     Task RemoveRestaurantFromUserPrioritiesAsync(int restaurantId, int userId);
     List<Restaurant> GetAllRestaurantsFromUserPriorities(int userId);
+
+    Task RateRestaurantFoodAsync(int userId, int foodId, double rate);
+    Task<List<FoodRating>> GetAllMyReviewsAsync(int userId);
+    Task<double> GetAvgRatingAsync(int foodId);
 }
 
 public interface IParserAsync
@@ -37,6 +41,12 @@ public class Restaurant
     public double Price { get; set; }
     public double Surcharge { get; set; }
     public List<MenuItem> MenuItems { get; set; }
+}
+
+public class FoodRating
+{
+    public MenuItem item { get; set; }
+    public double Rating { get; set; }
 }
 
 public class MenuItem

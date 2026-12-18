@@ -8,14 +8,15 @@
     &lt;TestId&gt;MSTest::017BEFC8-C6C2-4D0E-B103-BA78B40FE030::net10.0::studenskoZivljenje.Tests.StorageUserTester.Test_MailHostValidation&lt;/TestId&gt;
   &lt;/TestAncestor&gt;
 &lt;/SessionState&gt;</s:String>
-	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=3820f053_002D49e6_002D4d2f_002Da4cb_002D2b21f7b84a14/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="ServerTester" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;
+	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=3820f053_002D49e6_002D4d2f_002Da4cb_002D2b21f7b84a14/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" Name="ServerTester" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;
   &lt;TestAncestor&gt;
     &lt;TestId&gt;MSTest::017BEFC8-C6C2-4D0E-B103-BA78B40FE030::net10.0::studenskoZivljenje.Tests.ServerTester&lt;/TestId&gt;
     &lt;TestId&gt;MSTest::017BEFC8-C6C2-4D0E-B103-BA78B40FE030::net10.0::studenskoZivljenje.studenskoZivljenje.Tests.ParserTester.Test_RestaurantParser&lt;/TestId&gt;
     &lt;TestId&gt;MSTest::017BEFC8-C6C2-4D0E-B103-BA78B40FE030::net10.0::studenskoZivljenje.Tests.StorageUserTester.Test_UserDeletion&lt;/TestId&gt;
+    &lt;TestId&gt;MSTest::017BEFC8-C6C2-4D0E-B103-BA78B40FE030::net10.0::studenskoZivljenje.Tests.ReviewsTest.Test_RateMenuItem&lt;/TestId&gt;
   &lt;/TestAncestor&gt;
 &lt;/SessionState&gt;</s:String>
-	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=3bcb99c4_002D6aa6_002D45e8_002Daaf7_002D9090eb9b5184/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" Name="Test_MailValidation" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;
+	<s:String x:Key="/Default/Environment/UnitTesting/UnitTestSessionStore/Sessions/=3bcb99c4_002D6aa6_002D45e8_002Daaf7_002D9090eb9b5184/@EntryIndexedValue">&lt;SessionState ContinuousTestingMode="0" IsActive="True" Name="Test_MailValidation" xmlns="urn:schemas-jetbrains-com:jetbrains-ut-session"&gt;
   &lt;Or&gt;
     &lt;ProjectFolder&gt;72DE3822-EDAF-4E5F-887E-775BE6375DBC/d:studenskoZivljenje.Tests&lt;/ProjectFolder&gt;
     &lt;Project Location="/Users/box1bs/Projects/UM/rgis/general/studenskoZivljenje.Tests" Presentation="&amp;lt;studenskoZivljenje.Tests&amp;gt;" /&gt;

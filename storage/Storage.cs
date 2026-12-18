@@ -7,6 +7,7 @@ namespace studenskoZivljenje.Storage;
 public class Storage : IStorage
 {
     private readonly AppDbContext _context = new ();
+    private string _dbFilePath;
 
     public Storage()
     {

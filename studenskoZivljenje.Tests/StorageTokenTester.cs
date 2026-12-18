@@ -6,6 +6,7 @@ namespace studenskoZivljenje.Tests;
 public class StorageTokenTester
 {
     private readonly Storage.Storage _storage = new ();
+    
     [TestMethod]
     public async Task TestStorageToken()
     {

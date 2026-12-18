@@ -348,8 +348,8 @@
             "type": "text/javascript",
             "exec": [
               "setTimeout(() => {",
-              "    console.log(\"5 seconds elapsed\");",
-              "}, 5000);"
+              "    console.log(\"10 seconds elapsed\");",
+              "}, 10000);"
             ]
           }
         }

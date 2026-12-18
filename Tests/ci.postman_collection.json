@@ -341,6 +341,15 @@
               "pm.test(\"200 valid rate\", () => pm.response.to.have.status(200));"
             ]
           }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "await new Promise(resolve => setTimeout(resolve, 2000));"
+            ]
+          }
         }
       ],
       "request": {

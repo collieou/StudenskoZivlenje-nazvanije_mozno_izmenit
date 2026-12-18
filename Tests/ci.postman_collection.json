@@ -300,7 +300,9 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"401: old refresh token invalid\", () => pm.response.to.have.status(401));"
+              "pm.test(\"401: old refresh token invalid\", () => pm.response.to.have.status(401));",
+              "",
+              "await new Promise(resolve => setTimeout(resolve, 2000));"
             ]
           }
         }
@@ -347,7 +349,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "await new Promise(resolve => setTimeout(resolve, 2000));"
+              ""
             ]
           }
         }

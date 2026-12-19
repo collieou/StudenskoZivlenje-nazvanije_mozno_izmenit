@@ -12,6 +12,7 @@ public class StorageTokenTester
     {
         const string login = "email@.gmail.com";
         const string password = "password";
+        
         await _storage.CreateUserAsync(login, password, "user");
         var userData = await _storage.GetUserAsync(login);
         Assert.IsNotNull(userData);

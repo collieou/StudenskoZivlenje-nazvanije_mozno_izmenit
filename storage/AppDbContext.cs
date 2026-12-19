@@ -6,7 +6,7 @@ public class AppDbContext : DbContext
 {
     public DbSet<UserEntity> Users { get; set; }
     public DbSet<UserRestaurantEntity> UserRestaurants { get; set; }
-    public DbSet<UserMenuItemsRatingEntity> UserMenuItemsRatings { get; set;}
+    public DbSet<UserMenuItemsRatingEntity> UserMenuItemsRatings { get; set; }
     public DbSet<RestaurantEntity> Restaurants { get; set; }
     public DbSet<MenuItemEntity> MenuItems { get; set; }
     public DbSet<MenuItemTypeEntity> MenuItemTypes { get; set; }

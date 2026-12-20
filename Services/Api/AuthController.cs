@@ -33,7 +33,10 @@ public class AuthController : ControllerBase
         var userData = await storage.GetUserAsync(reqData.Login);
         if (userData == null || userData.Login == "") return Unauthorized();
             
-        var accessToken = JwtTokenHandler.CreateAccessToken(userData, _config["Jwt:Key"]!, _config["Jwt:Issuer"]!, _config["Jwt:Audience"]!);
+        var accessToken = JwtTokenHandler.CreateAccessToken(userData, _config["Jwt:Key"] ?? throw new Exception("No token key"),
+            _config["Jwt:Issuer"] ?? throw new Exception("No token Issuer"),
+            _config["Jwt:Audience"] ?? throw new Exception("No token Audience")
+            );
         var refreshTokenData = JwtTokenHandler.CreateRefreshToken();
             
         await storage.SaveOrUpdateRefreshTokenAsync(reqData.Login, refreshTokenData.hash, DefaultRefreshExpireTime);

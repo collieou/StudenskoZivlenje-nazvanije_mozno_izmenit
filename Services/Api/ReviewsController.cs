@@ -9,10 +9,6 @@ namespace studenskoZivljenje.Services.Api;
 [Route("api/reviews")]
 public class ReviewsController : ControllerBase
 {
-    private readonly IConfiguration _config;
-
-    public ReviewsController(IConfiguration config) => _config = config;
-
     [Authorize]
     [HttpPost("rate")]
     public async Task<IActionResult> RateFood(

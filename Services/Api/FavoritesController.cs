@@ -9,10 +9,6 @@ namespace studenskoZivljenje.Services.Api;
 [Route("api/favorites")]
 public class FavoritesController : ControllerBase
 {
-    private readonly IConfiguration _config;
-
-    public FavoritesController(IConfiguration config) => _config = config;
-
     [Authorize]
     [HttpPost("add")]
     public async Task<IActionResult> AddRestaurant(

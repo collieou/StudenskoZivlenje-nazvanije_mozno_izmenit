@@ -10,10 +10,6 @@ namespace studenskoZivljenje.Services.Api;
 [Route("api")]
 public class SearchController : ControllerBase
 {
-    private readonly IConfiguration _config;
-
-    public SearchController(IConfiguration config) => _config = config;
-
     [AllowAnonymous]
     [HttpGet("search")]
     public IActionResult Search(

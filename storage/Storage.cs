@@ -50,6 +50,32 @@ public class Storage : IStorage
         );
     }
 
+    public async Task UpdateUserEmailAsync(int userId, string newEmail)
+    {
+        var user = await _context.Users.FindAsync(userId);
+        if (user == null) throw new Exception("User not found");
+        
+        if (await IsExistAsync(newEmail))
+        {
+            if (user.Id != userId) throw new Exception("User with this email already exists");
+            throw new Exception("User already have this email");
+        }
+        
+        user.Login = newEmail;
+        _context.Users.Update(user);
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task UpdateUserPasswordAsync(int userId, string oldPasswordHash, string newPasswordHash)
+    {
+        var user = await _context.Users.FirstOrDefaultAsync(user => user.Id == userId && user.PasswordHash == oldPasswordHash);
+        if (user == null) throw new Exception("User not found or invalid password");
+        
+        user.PasswordHash = newPasswordHash;
+        _context.Users.Update(user);
+        await _context.SaveChangesAsync();
+    }
+
     public async Task DeleteUserAsync(int id)
     {
         var user = await _context.Users.FindAsync(id);

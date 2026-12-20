@@ -29,7 +29,7 @@ public class Server
                         Encoding.UTF8.GetBytes(jwtKey))
                 };
             });
-        builder.Services.AddSingleton<IPasswordHasher<LoginRequest>, PasswordHasher<LoginRequest>>(); // хэширование
+        builder.Services.AddScoped<PasswordService>();
         builder.Services.AddSingleton(parser);
         builder.Services.AddSingleton(storage);
         _app = builder.Build();

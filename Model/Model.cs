@@ -5,6 +5,8 @@ public interface IStorage
     Task<bool> IsExistAsync(string login); // проверка есть ли пользователь с таким логином
     Task CreateUserAsync(string login, string hashedPassword, string role); // создать запись пользователя
     Task<UserData?> GetUserAsync(string login); // передать полную структуру пользователя, без пустых полей
+    Task UpdateUserEmailAsync(int userId, string newEmail);
+    Task UpdateUserPasswordAsync(int userId, string oldPasswordHash, string newPasswordHash);
     Task DeleteUserAsync(int id); // очевидно
     
     UserData? GetUserByRefreshTokenHash(string refreshTokenHash); // чтоб обновить токены, все методы токенов будут вызываться часто
@@ -60,3 +62,13 @@ public record UserData(int Id, string Login, string PasswordHash, string Role); 
 
 public record LoginRequest(string Login, string Password);
 public record RefreshRequest(string RefreshToken);
+public record UpdatePasswordRequest(string OldPasswordHash, string NewPasswordHash);
+
+public class PasswordService
+{
+    public string Hash(string password) 
+        => BCrypt.Net.BCrypt.HashPassword(password);
+    
+    public bool Verify(string password, string hash) 
+        => BCrypt.Net.BCrypt.Verify(password, hash);
+}

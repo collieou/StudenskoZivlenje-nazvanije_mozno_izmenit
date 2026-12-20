@@ -35,6 +35,28 @@ public class ReviewsController : ControllerBase
         }
         return Ok();
     }
+    
+    [Authorize]
+    [HttpDelete("rate")]
+    public async Task<IActionResult> DeleteMyReview(
+        IStorage storage,
+        [FromQuery] int foodId
+    )
+    {
+        if (foodId < 0) return BadRequest("invalid id");
+
+        try
+        {
+            var userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? throw new Exception("invalid access token"));
+
+            await storage.DeleteMyReviewAsync(userId, foodId);
+        }
+        catch (Exception e)
+        {
+            return BadRequest(e.Message);
+        }
+        return Ok();
+    }
 
     [Authorize]
     [HttpGet("rate")]

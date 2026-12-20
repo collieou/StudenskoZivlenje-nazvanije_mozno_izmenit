@@ -17,7 +17,6 @@ public class StorageTokenTester
         var userData = await _storage.GetUserAsync(login);
         Assert.IsNotNull(userData);
         
-        var accessToken = JwtTokenHandler.CreateAccessToken(userData, "9d71a96c5fc12db494fc02c14cd4b2b2", "", "");
         var refreshTokenData = JwtTokenHandler.CreateRefreshToken();
         
         await _storage.SaveOrUpdateRefreshTokenAsync(login, refreshTokenData.hash, 30);

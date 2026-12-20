@@ -7,7 +7,6 @@ namespace studenskoZivljenje.Storage;
 public class Storage : IStorage
 {
     private readonly AppDbContext _context = new ();
-    private string _dbFilePath;
 
     public Storage()
     {
@@ -432,12 +431,23 @@ public class Storage : IStorage
         await _context.SaveChangesAsync();
     }
 
+    public async Task DeleteMyReviewAsync(int userId, int foodId)
+    {
+        if (!await _context.Users.AnyAsync(u => u.Id == userId)) throw new InvalidOperationException("User not found");
+        if (!await _context.MenuItems.AnyAsync(m => m.Id == foodId)) throw new InvalidOperationException("Food not found");
+        
+        var review = await _context.UserMenuItemsRatings.FirstOrDefaultAsync(um => um.UserId == userId && um.MenuItemId == foodId);
+        if (review == null) throw new InvalidOperationException("Review not found");
+        _context.UserMenuItemsRatings.Remove(review);
+        await _context.SaveChangesAsync();
+    }
+
     public async Task<List<FoodRating>> GetAllMyReviewsAsync(int userId)
     {
         return await _context.UserMenuItemsRatings.Where(m => m.UserId == userId)
             .Select(um => new FoodRating
             {
-                item = new MenuItem
+                Item = new MenuItem
                 {
                     Name = um.MenuItemEntity.Name,
                     Type = um.MenuItemEntity.Type.Name
@@ -448,6 +458,10 @@ public class Storage : IStorage
 
     public async Task<double> GetAvgRatingAsync(int foodId)
     {
-        return await _context.UserMenuItemsRatings.Where(um => um.MenuItemId == foodId).AverageAsync(um => um.Rating);
+        var avg = await _context.UserMenuItemsRatings
+            .Where(um => um.MenuItemId == foodId)
+            .Select(um => (double?)um.Rating)
+            .AverageAsync();
+        return avg.GetValueOrDefault();
     }
 }

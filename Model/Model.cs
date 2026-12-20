@@ -24,6 +24,7 @@ public interface IStorage
     List<Restaurant> GetAllRestaurantsFromUserPriorities(int userId);
 
     Task RateRestaurantFoodAsync(int userId, int foodId, double rate);
+    Task DeleteMyReviewAsync(int userId, int foodId);
     Task<List<FoodRating>> GetAllMyReviewsAsync(int userId);
     Task<double> GetAvgRatingAsync(int foodId);
 }
@@ -35,24 +36,24 @@ public interface IParserAsync
 
 public class Restaurant
 {
-    public string Name { get; set; }
-    public string Address { get; set; }
-    public string City { get; set; }
+    public required string Name { get; set; }
+    public required string Address { get; set; }
+    public required string City { get; set; }
     public double Price { get; set; }
     public double Surcharge { get; set; }
-    public List<MenuItem> MenuItems { get; set; }
+    public required List<MenuItem> MenuItems { get; set; }
 }
 
 public class FoodRating
 {
-    public MenuItem item { get; set; }
+    public required MenuItem Item { get; set; }
     public double Rating { get; set; }
 }
 
 public class MenuItem
 {
-    public string Name { get; set; }
-    public string Type { get; set; }
+    public required string Name { get; set; }
+    public required string Type { get; set; }
 }
 
 public record UserData(int Id, string Login, string PasswordHash, string Role); // id надо будет поменять тип на uuid

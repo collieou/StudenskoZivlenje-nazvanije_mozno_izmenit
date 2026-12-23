@@ -68,8 +68,8 @@ public class Storage : IStorage
 
     public async Task UpdateUserPasswordAsync(int userId, string oldPasswordHash, string newPasswordHash)
     {
-        var user = await _context.Users.FirstOrDefaultAsync(user => user.Id == userId && user.PasswordHash == oldPasswordHash);
-        if (user == null) throw new Exception("User not found or invalid password");
+        var user = await _context.Users.FirstOrDefaultAsync(user => user.Id == userId);
+        if (user == null) throw new Exception("User not found");
         
         user.PasswordHash = newPasswordHash;
         _context.Users.Update(user);

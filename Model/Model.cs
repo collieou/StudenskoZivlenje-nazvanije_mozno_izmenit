@@ -62,7 +62,7 @@ public record UserData(int Id, string Login, string PasswordHash, Role Role); //
 
 public record LoginRequest(string Login, string Password);
 public record RefreshRequest(string RefreshToken);
-public record UpdatePasswordRequest(string OldPasswordHash, string NewPasswordHash);
+public record UpdatePasswordRequest(string OldPassword, string NewPassword);
 
 public class PasswordService
 {

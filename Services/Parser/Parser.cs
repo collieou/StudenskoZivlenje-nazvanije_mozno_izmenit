@@ -18,17 +18,17 @@ public class Parser : IParserAsync
         List<Restaurant> restaurants = [];
         foreach (var div in restaurantsDivs)
         {
-Restaurant restaurant = new Restaurant
-{
-    Name = div.GetAttribute("data-lokal") ?? "",
-    Address = div.GetAttribute("data-naslov") ?? "",
-    City = div.GetAttribute("data-city") ?? "",
-    Price = Convert.ToDouble(div.GetAttribute("data-cena") ?? "-1",
-        CultureInfo.GetCultureInfo("sl-SI")),
-    Surcharge = Convert.ToDouble(div.GetAttribute("data-doplacilo") ?? "-1",
-        CultureInfo.GetCultureInfo("sl-SI")),
-    MenuItems = []
-};
+            var restaurant = new Restaurant
+            {
+                Name = div.GetAttribute("data-lokal") ?? "",
+                Address = div.GetAttribute("data-naslov") ?? "",
+                City = div.GetAttribute("data-city") ?? "",
+                Price = Convert.ToDouble(div.GetAttribute("data-cena") ?? "-1",
+                    CultureInfo.GetCultureInfo("sl-SI")),
+                Surcharge = Convert.ToDouble(div.GetAttribute("data-doplacilo") ?? "-1",
+                    CultureInfo.GetCultureInfo("sl-SI")),
+                MenuItems = []
+            };
             restaurants.Add(restaurant);
             
             var path = div.GetAttribute("data-detailslink") ?? div.QuerySelector("a")?.GetAttribute("href");

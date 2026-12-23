@@ -57,7 +57,7 @@ public class SearchController : ControllerBase
         IParserAsync parser
     )
     {
-        if (User.FindFirstValue(ClaimTypes.Role) == "user") return Unauthorized();
+        if (User.FindFirstValue(ClaimTypes.Role) == "User") return Unauthorized();
 
         try
         {

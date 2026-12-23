@@ -18,7 +18,7 @@ public class Storage : IStorage
         return _context.Users.AnyAsync(user => user.Login == login);
     }
 
-    public async Task CreateUserAsync(string login, string hashedPassword, string role)
+    public async Task CreateUserAsync(string login, string hashedPassword, Role role)
     {
         if (await IsExistAsync(login)) return;
         

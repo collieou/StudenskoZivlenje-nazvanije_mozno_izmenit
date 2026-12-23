@@ -3,7 +3,7 @@ namespace studenskoZivljenje.Model;
 public interface IStorage
 {
     Task<bool> IsExistAsync(string login); // проверка есть ли пользователь с таким логином
-    Task CreateUserAsync(string login, string hashedPassword, string role); // создать запись пользователя
+    Task CreateUserAsync(string login, string hashedPassword, Role role); // создать запись пользователя
     Task<UserData?> GetUserAsync(string login); // передать полную структуру пользователя, без пустых полей
     Task UpdateUserEmailAsync(int userId, string newEmail);
     Task UpdateUserPasswordAsync(int userId, string oldPasswordHash, string newPasswordHash);
@@ -58,7 +58,7 @@ public class MenuItem
     public required string Type { get; set; }
 }
 
-public record UserData(int Id, string Login, string PasswordHash, string Role); // id надо будет поменять тип на uuid
+public record UserData(int Id, string Login, string PasswordHash, Role Role); // id надо будет поменять тип на uuid
 
 public record LoginRequest(string Login, string Password);
 public record RefreshRequest(string RefreshToken);
@@ -71,4 +71,10 @@ public class PasswordService
     
     public bool Verify(string password, string hash) 
         => BCrypt.Net.BCrypt.Verify(password, hash);
+}
+
+public enum Role
+{
+    Admin,
+    User
 }

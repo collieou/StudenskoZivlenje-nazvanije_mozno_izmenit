@@ -1,3 +1,5 @@
+using studenskoZivljenje.Model;
+
 namespace studenskoZivljenje.Storage;
 
 public class UserEntity
@@ -5,7 +7,7 @@ public class UserEntity
     public int Id { get; set; }
     public string Login { get; set; } = "";
     public string PasswordHash { get; set; } = "";
-    public string Role { get; set; } = "";
+    public Role Role { get; set; }
     
     public ICollection<UserRestaurantEntity> UserRestaurants { get; set; } = new List<UserRestaurantEntity>();
     public ICollection<UserMenuItemsRatingEntity> UserMenuItemsRatings { get; set; } = new List<UserMenuItemsRatingEntity>();

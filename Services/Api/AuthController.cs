@@ -33,7 +33,7 @@ public class AuthController : ControllerBase
         
         if (await storage.IsExistAsync(reqData.Login)) return BadRequest("You have already registered the user.");
         
-        await storage.CreateUserAsync(reqData.Login, _hasher.Hash(reqData.Password), "user");
+        await storage.CreateUserAsync(reqData.Login, _hasher.Hash(reqData.Password), Role.User);
         var userData = await storage.GetUserAsync(reqData.Login);
         if (userData == null || userData.Login == "") return Unauthorized();
             

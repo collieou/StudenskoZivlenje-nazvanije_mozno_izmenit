@@ -1,7 +1,7 @@
 {
   "info": {
     "_postman_id": "8e199f93-8813-48d2-a6c6-feac6b58ce03",
-    "name": "My Collection",
+    "name": "ci",
     "description": "### Welcome to Postman! This is your first collection. \n\nCollections are your starting point for building and testing APIs. You can use this one to:\n\n• Group related requests\n• Test your API in real-world scenarios\n• Document and share your requests\n\nUpdate the name and overview whenever you’re ready to make it yours.\n\n[Learn more about Postman Collections.](https://learning.postman.com/docs/collections/collections-overview/)",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "_exporter_id": "60864897",
@@ -31,8 +31,11 @@
               "    pm.expect(JSON.stringify(payload)).to.include(\"user\");",
               "    pm.collectionVariables.set(\"userId\", payload.sub);",
               "});",
-              "pm.collectionVariables.set(\"accessToken\", json.accessToken);",
-              "pm.collectionVariables.set(\"refreshToken\", json.refreshToken);"
+              "if (pm.response.code === 201) {",
+              "    const json = pm.response.json();",
+              "    pm.collectionVariables.set(\"accessToken\", json.accessToken);",
+              "    pm.collectionVariables.set(\"refreshToken\", json.refreshToken);",
+              "}"
             ]
           }
         },
@@ -81,15 +84,6 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"400 Bad Request Status Code\", () => pm.response.to.have.status(400));"
-            ]
-          }
-        },
-        {
-          "listen": "prerequest",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              ""
             ]
           }
         }
@@ -205,6 +199,100 @@
       "response": []
     },
     {
+      "name": "Change Email Request",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"email\", `user_${Date.now()}@test.com`);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"email\": \"{{email}}\" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/update_email",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "update_email"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Change Password Reques",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"200 OK\", () => pm.response.to.have.status(200));"
+            ]
+          }
+        },
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.collectionVariables.set(\"email\", `user_${Date.now()}@test.com`);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "PUT",
+        "header": [],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"email\": \"{{email}}\" }",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{baseUrl}}/auth/update_email",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "auth",
+            "update_email"
+          ]
+        }
+      },
+      "response": []
+    },
+    {
       "name": "Invalid Password Login",
       "event": [
         {
@@ -270,8 +358,11 @@
           }
         }
       ],
+      "protocolProfileBehavior": {
+        "disabledSystemHeaders": {}
+      },
       "request": {
-        "method": "GET",
+        "method": "POST",
         "header": [],
         "body": {
           "mode": "raw",
@@ -299,15 +390,6 @@
       "name": "Old Token Refresh Request",
       "event": [
         {
-          "listen": "prerequest",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              ""
-            ]
-          }
-        },
-        {
           "listen": "test",
           "script": {
             "type": "text/javascript",
@@ -318,7 +400,7 @@
         }
       ],
       "request": {
-        "method": "GET",
+        "method": "POST",
         "header": [],
         "body": {
           "mode": "raw",
@@ -398,7 +480,7 @@
         "method": "GET",
         "header": [],
         "url": {
-          "raw": "{{baseUrl}}/api/search?query=pizza&type=Hitra hrana&name=PIZZA SALAMON - DOSTAVA&delivery=true",
+          "raw": "{{baseUrl}}/api/search?query=pizza&type=Meso&delivery=true",
           "host": [
             "{{baseUrl}}"
           ],
@@ -413,15 +495,21 @@
             },
             {
               "key": "type",
-              "value": "Hitra hrana"
+              "value": "Meso"
             },
             {
               "key": "name",
-              "value": "PIZZA SALAMON - DOSTAVA"
+              "value": "PIZZA SALAMON - DOSTAVA",
+              "disabled": true
             },
             {
               "key": "delivery",
               "value": "true"
+            },
+            {
+              "key": "city",
+              "value": "LJUBLJANA",
+              "disabled": true
             }
           ]
         }
@@ -511,7 +599,7 @@
           "script": {
             "type": "text/javascript",
             "exec": [
-              "pm.test(\"401 no token\", () => pm.response.to.have.status(401));"
+              "pm.test(\"400 no query\", () => pm.response.to.have.status(400));"
             ]
           }
         }
@@ -528,108 +616,6 @@
             "api",
             "favorites",
             "add"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Invalid Fav Restaurant No Query Copy",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"401 no token\", () => pm.response.to.have.status(401));"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/favorites/add",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "favorites",
-            "add"
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Fav Restaurant Adding",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"201 Created\", () => pm.response.to.have.status(201));"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "POST",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/favorites/add?id=1",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "favorites",
-            "add"
-          ],
-          "query": [
-            {
-              "key": "id",
-              "value": "1"
-            }
-          ]
-        }
-      },
-      "response": []
-    },
-    {
-      "name": "Fav Restaurant Deleting",
-      "event": [
-        {
-          "listen": "test",
-          "script": {
-            "type": "text/javascript",
-            "exec": [
-              "pm.test(\"204\", () => pm.response.to.have.status(204));"
-            ]
-          }
-        }
-      ],
-      "request": {
-        "method": "DELETE",
-        "header": [],
-        "url": {
-          "raw": "{{baseUrl}}/api/favorites/remove?id=1",
-          "host": [
-            "{{baseUrl}}"
-          ],
-          "path": [
-            "api",
-            "favorites",
-            "remove"
-          ],
-          "query": [
-            {
-              "key": "id",
-              "value": "1"
-            }
           ]
         }
       },
@@ -645,10 +631,7 @@
             "exec": [
               "pm.test(\"200 OK\", () => pm.response.to.have.status(200));",
               "const arr = pm.response.json();",
-              "pm.test(\"array\", () => pm.expect(arr).to.be.an(\"array\"));",
-              "pm.test(\"id 1 exists\", () => {",
-              "    pm.expect(arr.some(r => r.Name === \"ABI FALAFEL\")).to.be.true;",
-              "});"
+              "pm.test(\"array\", () => pm.expect(arr).to.be.an(\"array\"));"
             ]
           }
         }

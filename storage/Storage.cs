@@ -8,13 +8,20 @@ public class Storage : IStorage
 {
     private readonly AppDbContext _context = new ();
 
-    public bool IsExist(string login)
+    public Storage()
     {
-        return _context.Users.Any(user => user.Login == login);
+        _context.Database.Migrate();
     }
 
-    public void CreateUser(string login, string hashedPassword, string role)
+    public Task<bool> IsExistAsync(string login)
     {
+        return _context.Users.AnyAsync(user => user.Login == login);
+    }
+
+    public async Task CreateUserAsync(string login, string hashedPassword, Role role)
+    {
+        if (await IsExistAsync(login)) return;
+        
         var user = new UserEntity
         {
             Login = login,
@@ -23,12 +30,12 @@ public class Storage : IStorage
         };
 
         _context.Users.Add(user);
-        _context.SaveChanges();
+        await _context.SaveChangesAsync();
     }
 
-    public UserData? GetUser(string login)
+    public async Task<UserData?> GetUserAsync(string login)
     {
-        var user = _context.Users.FirstOrDefault(user => user.Login == login);
+        var user = await _context.Users.FirstOrDefaultAsync(user => user.Login == login);
 
         if (user == null)
         {
@@ -43,14 +50,40 @@ public class Storage : IStorage
         );
     }
 
-    public void DeleteUser(int id)
+    public async Task UpdateUserEmailAsync(int userId, string newEmail)
     {
-        var user = _context.Users.Find(id);
+        var user = await _context.Users.FindAsync(userId);
+        if (user == null) throw new Exception("User not found");
+        
+        if (await IsExistAsync(newEmail))
+        {
+            if (user.Id != userId) throw new Exception("User with this email already exists");
+            throw new Exception("User already have this email");
+        }
+        
+        user.Login = newEmail;
+        _context.Users.Update(user);
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task UpdateUserPasswordAsync(int userId, string oldPasswordHash, string newPasswordHash)
+    {
+        var user = await _context.Users.FirstOrDefaultAsync(user => user.Id == userId && user.PasswordHash == oldPasswordHash);
+        if (user == null) throw new Exception("User not found or invalid password");
+        
+        user.PasswordHash = newPasswordHash;
+        _context.Users.Update(user);
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task DeleteUserAsync(int id)
+    {
+        var user = await _context.Users.FindAsync(id);
 
         if (user != null)
         {
             _context.Users.Remove(user);
-            _context.SaveChanges();
+            await _context.SaveChangesAsync();
         }
     }
 
@@ -74,12 +107,14 @@ public class Storage : IStorage
         );
     }
 
-    public void SaveOrUpdateRefreshToken(string login, string refreshTokenHash, int expiresAt)
+    public async Task SaveOrUpdateRefreshTokenAsync(string login, string refreshTokenHash, int expiresAt)
     {
-        var token = _context.RefreshTokens
-            .FirstOrDefault(t => t.User.Login == login);
+        var tokenTask = _context.RefreshTokens
+            .FirstOrDefaultAsync(t => t.User.Login == login);
 
         var expirationDate = DateTime.UtcNow.AddDays(expiresAt);
+        
+        var token = await tokenTask;
 
         if (token == null)
         {
@@ -97,18 +132,18 @@ public class Storage : IStorage
         token.TokenHash = refreshTokenHash;
         token.ExpiresAt = expirationDate;
 
-        _context.SaveChanges();
+        await _context.SaveChangesAsync();
     }
 
-    public void DropRefreshToken(int id)
+    public async Task DropRefreshTokenAsync(int id)
     {
-        var token = _context.RefreshTokens.Find(id);
+        var token = await _context.RefreshTokens.FirstOrDefaultAsync(t => t.UserId == id);
 
         if (token == null)
             return;
 
         _context.RefreshTokens.Remove(token);
-        _context.SaveChanges();
+        await _context.SaveChangesAsync();
     }
 
     public void SaveRestaurant(Restaurant restaurant)
@@ -149,23 +184,14 @@ public class Storage : IStorage
         _context.SaveChanges();
     }
 
-    public void SaveRestaurants(List<Restaurant> restaurants)
+    public async Task SaveRestaurantsAsync(List<Restaurant> restaurants)
     {
-        var types = _context.MenuItemTypes
-            .ToDictionary(t => t.Name, StringComparer.OrdinalIgnoreCase);
+        var types = await _context.MenuItemTypes
+            .ToDictionaryAsync(t => t.Name, StringComparer.OrdinalIgnoreCase);
         
         foreach (var restaurant in restaurants)
         {
-            var existing = _context.Restaurants
-                .FirstOrDefault(r => r.Name == restaurant.Name
-                                && r.Address == restaurant.Address);
-
-            if (existing != null)
-            {
-                existing.Price = restaurant.Price;
-                existing.Surcharge = restaurant.Surcharge;
-                continue;
-            }
+            if (await _context.Restaurants.AnyAsync(r => r.Name == restaurant.Name)) continue;
             
             var restaurantEntity = new RestaurantEntity
             {
@@ -196,36 +222,36 @@ public class Storage : IStorage
             
             _context.Restaurants.Add(restaurantEntity);
         }
-        _context.SaveChanges();
+        await _context.SaveChangesAsync();
     }
 
-    public List<Restaurant> SearchRestaurants(string query, string? name, string? type, string? address, bool? delivery, int nameMatchPriority,
+    public List<Restaurant> SearchRestaurants(string query, string? name, string? type, string? address, string? city, bool? delivery, int nameMatchPriority,
         int addressMatchPriority, int menuItemNameMatchPriority, int menuItemTypeMatchPriority)
     {
         return Search(
             _context.Restaurants,
-            query, name, type, address, delivery,
+            query, name, type, address, city, delivery,
             nameMatchPriority, addressMatchPriority,
             menuItemNameMatchPriority, menuItemTypeMatchPriority
         );
     }
 
-    public List<Restaurant> SearchFavoriteRestaurants(string query, int userId, string? name, string? type, string? address, bool? delivery,
+    public List<Restaurant> SearchFavoriteRestaurants(string query, int userId, string? name, string? type, string? address, string? city, bool? delivery,
         int nameMatchPriority, int addressMatchPriority, int menuItemNameMatchPriority, int menuItemTypeMatchPriority)
     {
         return Search(
             _context.Restaurants.Where(r => r.UserRestaurants.Any(u => u.UserId == userId)),
-            query, name, type, address, delivery,
+            query, name, type, address, city, delivery,
             nameMatchPriority, addressMatchPriority,
             menuItemNameMatchPriority, menuItemTypeMatchPriority
         );
     }
 
-    public void AddRestaurantToUserPriorities(int restaurantId, int userId)
+    public async Task AddRestaurantToUserPrioritiesAsync(int restaurantId, int userId)
     {
-        if (!_context.Users.Any(user => user.Id == userId)) throw new InvalidOperationException("User not found");
-        if (!_context.Restaurants.Any(rest => rest.Id == restaurantId)) throw new InvalidOperationException("Restaurant not found");
-        if (_context.UserRestaurants.Any(ur => ur.UserId == userId && ur.RestaurantId == restaurantId)) throw new InvalidOperationException("Already in favorites");
+        if (!await _context.Users.AnyAsync(user => user.Id == userId)) throw new InvalidOperationException("User not found");
+        if (!await _context.Restaurants.AnyAsync(rest => rest.Id == restaurantId)) throw new InvalidOperationException("Restaurant not found");
+        if (await _context.UserRestaurants.AnyAsync(ur => ur.UserId == userId && ur.RestaurantId == restaurantId)) throw new InvalidOperationException("Already in favorites");
 
         _context.UserRestaurants.Add(new UserRestaurantEntity
             {
@@ -233,17 +259,17 @@ public class Storage : IStorage
                 RestaurantId = restaurantId
             }
         );
-        _context.SaveChanges();
+        await _context.SaveChangesAsync();
     }
 
-    public void RemoveRestaurantFromUserPriorities(int restaurantId, int userId)
+    public async Task RemoveRestaurantFromUserPrioritiesAsync(int restaurantId, int userId)
     {
-        var entity =
-            _context.UserRestaurants.FirstOrDefault(rest => rest.RestaurantId == restaurantId && rest.UserId == userId)
+        var entity = await
+            _context.UserRestaurants.FirstOrDefaultAsync(rest => rest.RestaurantId == restaurantId && rest.UserId == userId)
             ?? throw new InvalidOperationException("Relation not found");
         
         _context.UserRestaurants.Remove(entity);
-        _context.SaveChanges();
+        await _context.SaveChangesAsync();
     }
 
     public List<Restaurant> GetAllRestaurantsFromUserPriorities(int userId)
@@ -276,6 +302,7 @@ public class Storage : IStorage
         string? name,
         string? type,
         string? address,
+        string? city,
         bool? delivery,
         int namePriority,
         int addressPriority,
@@ -287,17 +314,21 @@ public class Storage : IStorage
 
         if (!string.IsNullOrWhiteSpace(address))
             restaurants = restaurants.Where(r => r.Address == address);
+        
+        if (!string.IsNullOrWhiteSpace(city))
+            restaurants = restaurants.Where(r => r.City.ToLower() == city.ToLower()); // может стоит перенести в индексацию
 
         if (!string.IsNullOrWhiteSpace(type))
-            restaurants = restaurants.Where(r =>
-                r.MenuItems.Any(m => m.Type.Name == type));
+            restaurants = restaurants
+                .Where(r => r.MenuItems.Any(m => m.Type.Name == type));
 
         if (delivery.HasValue)
             restaurants = restaurants.Where(r => 
                 r.Name.ToLower().Contains("dostava"));
         
         var candidates = restaurants
-            .Include(r => r.MenuItems)
+            .Include(r => r.MenuItems
+                    .Where(m => string.IsNullOrWhiteSpace(type) || m.Type.Name == type))
                 .ThenInclude(m => m.Type)
             .ToList();
 
@@ -400,5 +431,63 @@ public class Storage : IStorage
             score += Convert.ToInt32(Math.Pow(menuItemTypePriority, 2));
 
         return score;
+    }
+
+    public async Task RateRestaurantFoodAsync(int userId, int foodId, double rate)
+    {
+        var user = await _context.Users.FirstOrDefaultAsync(u => u.Id == userId) ?? throw new InvalidOperationException("User not found");
+        if (!await _context.MenuItems.AnyAsync(m => m.Id == foodId)) throw new InvalidOperationException("Food not found");
+        var possibleExist =
+            await _context.UserMenuItemsRatings.FirstOrDefaultAsync(um =>
+                um.UserId == userId && um.MenuItemId == foodId);
+        if (possibleExist != null)
+        {
+            possibleExist.Rating = rate;
+            await _context.SaveChangesAsync();
+            return;
+        }
+
+        await _context.UserMenuItemsRatings.AddAsync(new UserMenuItemsRatingEntity
+        {
+            UserId = user.Id,
+            MenuItemId = foodId,
+            Rating = rate
+        });
+        
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task DeleteMyReviewAsync(int userId, int foodId)
+    {
+        if (!await _context.Users.AnyAsync(u => u.Id == userId)) throw new InvalidOperationException("User not found");
+        if (!await _context.MenuItems.AnyAsync(m => m.Id == foodId)) throw new InvalidOperationException("Food not found");
+        
+        var review = await _context.UserMenuItemsRatings.FirstOrDefaultAsync(um => um.UserId == userId && um.MenuItemId == foodId);
+        if (review == null) throw new InvalidOperationException("Review not found");
+        _context.UserMenuItemsRatings.Remove(review);
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task<List<FoodRating>> GetAllMyReviewsAsync(int userId)
+    {
+        return await _context.UserMenuItemsRatings.Where(m => m.UserId == userId)
+            .Select(um => new FoodRating
+            {
+                Item = new MenuItem
+                {
+                    Name = um.MenuItemEntity.Name,
+                    Type = um.MenuItemEntity.Type.Name
+                },
+                Rating = um.Rating
+            }).ToListAsync();
+    }
+
+    public async Task<double> GetAvgRatingAsync(int foodId)
+    {
+        var avg = await _context.UserMenuItemsRatings
+            .Where(um => um.MenuItemId == foodId)
+            .Select(um => (double?)um.Rating)
+            .AverageAsync();
+        return avg.GetValueOrDefault();
     }
 }

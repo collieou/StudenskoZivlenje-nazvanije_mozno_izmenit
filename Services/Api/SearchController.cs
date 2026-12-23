@@ -10,10 +10,6 @@ namespace studenskoZivljenje.Services.Api;
 [Route("api")]
 public class SearchController : ControllerBase
 {
-    private readonly IConfiguration _config;
-
-    public SearchController(IConfiguration config) => _config = config;
-
     [AllowAnonymous]
     [HttpGet("search")]
     public IActionResult Search(
@@ -21,6 +17,7 @@ public class SearchController : ControllerBase
         [FromQuery] string? name,
         [FromQuery] string? type,
         [FromQuery] string? address,
+        [FromQuery] string? city,
         [FromQuery] bool? delivery,
         [FromQuery] string? sortBySurcharge,
         IStorage storage
@@ -30,7 +27,7 @@ public class SearchController : ControllerBase
         {
             return BadRequest("empty query");
         }
-        var rests = storage.SearchRestaurants(query, name, type, address, delivery, 2, 2, 3, 1);
+        var rests = storage.SearchRestaurants(query, name, type, address, city, delivery, 2, 2, 3, 1);
         return SortRestaurants(rests, sortBySurcharge);
     }
     
@@ -41,6 +38,7 @@ public class SearchController : ControllerBase
         [FromQuery] string? name,
         [FromQuery] string? type,
         [FromQuery] string? address,
+        [FromQuery] string? city,
         [FromQuery] bool? delivery,
         [FromQuery] string? sortBySurcharge,
         IStorage storage
@@ -50,7 +48,7 @@ public class SearchController : ControllerBase
         {
             return BadRequest("empty query");
         }
-        var rests = storage.SearchFavoriteRestaurants(query, Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? throw new Exception("empty user Id")), name, type, address, delivery, 2, 2, 3, 1);
+        var rests = storage.SearchFavoriteRestaurants(query, Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? throw new Exception("empty user Id")), name, type, address, city, delivery, 2, 2, 3, 1);
         return SortRestaurants(rests, sortBySurcharge);
     }
     
@@ -83,18 +81,18 @@ public class SearchController : ControllerBase
 
     [Authorize]
     [HttpGet("update")]
-    public IActionResult UpdateInternalData( // на всякий случай
+    public async Task<IActionResult> UpdateInternalData( // на всякий случай
         IStorage storage,
-        IParser parser
+        IParserAsync parser
     )
     {
-        if (User.FindFirstValue(ClaimTypes.Role) == "user") return Unauthorized();
+        if (User.FindFirstValue(ClaimTypes.Role) == "User") return Unauthorized();
 
         try
         {
-            var restaurants = parser.ParseFromBasePage("https://www.studentska-prehrana.si/sl/restaurant");
+            var restaurants = await parser.ParseFromBasePageAsync("https://www.studentska-prehrana.si/sl/restaurant");
             
-            storage.SaveRestaurants(restaurants);
+            await storage.SaveRestaurantsAsync(restaurants);
         } catch (Exception e)
         {
             return BadRequest(e.Message);

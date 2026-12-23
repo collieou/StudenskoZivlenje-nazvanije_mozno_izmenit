@@ -14,36 +14,43 @@ namespace studenskoZivljenje.Services.Api;
 public class AuthController : ControllerBase
 {
     private readonly IConfiguration _config;
+    private readonly PasswordService _hasher;
 
-    public AuthController(IConfiguration config) => _config = config;
+    public AuthController(IConfiguration config, PasswordService passwordHasher)
+    {
+        _config = config;
+        _hasher = passwordHasher;
+    }
     
     [AllowAnonymous]
     [HttpPost("register")]
-    public IActionResult RegisterUser (
+    public async Task<IActionResult> RegisterUser (
         [FromBody] LoginRequest reqData,
-        IPasswordHasher<LoginRequest> passwordHasher,
         IStorage storage
         )
     {
         if (!IsValidEmail(reqData.Login)) return BadRequest("Invalid credentials.");
         
-        if (storage.IsExist(reqData.Login)) return BadRequest("You have already registered the user.");
+        if (await storage.IsExistAsync(reqData.Login)) return BadRequest("You have already registered the user.");
         
-        storage.CreateUser(reqData.Login, passwordHasher.HashPassword(reqData,  reqData.Password), reqData.Login == "example@gmail.com" ? "admin" : "user"); // очевидный костыль
-        var userData = storage.GetUser(reqData.Login);
+        await storage.CreateUserAsync(reqData.Login, _hasher.Hash(reqData.Password), Role.User);
+        var userData = await storage.GetUserAsync(reqData.Login);
         if (userData == null || userData.Login == "") return Unauthorized();
             
-        var accessToken = JwtTokenHandler.CreateAccessToken(userData, _config["Jwt:Key"]!, _config["Jwt:Issuer"]!, _config["Jwt:Audience"]!);
+        var accessToken = JwtTokenHandler.CreateAccessToken(userData, _config["Jwt:Key"] ?? throw new Exception("No token key"),
+            _config["Jwt:Issuer"] ?? throw new Exception("No token Issuer"),
+            _config["Jwt:Audience"] ?? throw new Exception("No token Audience")
+            );
         var refreshTokenData = JwtTokenHandler.CreateRefreshToken();
             
-        storage.SaveOrUpdateRefreshToken(reqData.Login, refreshTokenData.hash, DefaultRefreshExpireTime);
+        await storage.SaveOrUpdateRefreshTokenAsync(reqData.Login, refreshTokenData.hash, DefaultRefreshExpireTime);
             
         return Created($"/users/{userData.Id}", new { accessToken, refreshToken = refreshTokenData.raw });
     }
     
     [AllowAnonymous]
-    [HttpGet("refresh")]
-    public IActionResult UpdateTokens (
+    [HttpPost("refresh")]
+    public async Task<IActionResult> UpdateTokens (
         [FromBody] RefreshRequest reqData,
         IStorage storage
         )
@@ -53,56 +60,102 @@ public class AuthController : ControllerBase
         var user = storage.GetUserByRefreshTokenHash(hash);
         if (user == null || user.Login == "") return Unauthorized();
             
-        var accessToken = JwtTokenHandler.CreateAccessToken(user, _config["Jwt:Key"]!, _config["Jwt:Issuer"]!, _config["Jwt:Audience"]!);
+        var accessToken = JwtTokenHandler.CreateAccessToken(user, _config["Jwt:Key"] ?? throw new Exception("No token key"),
+            _config["Jwt:Issuer"] ?? throw new Exception("No token Issuer"),
+            _config["Jwt:Audience"] ?? throw new Exception("No token Audience")
+        );
         var refreshTokenData = JwtTokenHandler.CreateRefreshToken();
             
-        storage.SaveOrUpdateRefreshToken(user.Login, refreshTokenData.hash, DefaultRefreshExpireTime);
+        await storage.SaveOrUpdateRefreshTokenAsync(user.Login, refreshTokenData.hash, DefaultRefreshExpireTime);
             
         return Created($"/users/{user.Id}", new { accessToken, refreshToken = refreshTokenData.raw });
     }
     
     [AllowAnonymous]
     [HttpPost("login")]
-    public IActionResult LoginUser (
+    public async Task<IActionResult> LoginUser (
         [FromBody] LoginRequest reqData,
-        IPasswordHasher<LoginRequest> passwordHasher,
         IStorage storage
         )
     {
         if (!IsValidEmail(reqData.Login)) return BadRequest("Invalid credentials.");
             
-        var userData = storage.GetUser(reqData.Login);
+        var userData = await storage.GetUserAsync(reqData.Login);
+        if (userData == null || userData.Login == "") return Unauthorized();
     
-        var result = passwordHasher.VerifyHashedPassword(reqData, userData.PasswordHash, reqData.Password);  
-        if  (result == PasswordVerificationResult.Failed) return Unauthorized();
+        var result = _hasher.Verify(reqData.Password, userData.PasswordHash);  
+        if (!result) return Unauthorized();
 
-        var accessToken = JwtTokenHandler.CreateAccessToken(userData, _config["Jwt:Key"]!, _config["Jwt:Issuer"]!, _config["Jwt:Audience"]!);
+        var accessToken = JwtTokenHandler.CreateAccessToken(userData, _config["Jwt:Key"] ?? throw new Exception("No token key"),
+            _config["Jwt:Issuer"] ?? throw new Exception("No token Issuer"),
+            _config["Jwt:Audience"] ?? throw new Exception("No token Audience")
+        );
         var refreshTokenData = JwtTokenHandler.CreateRefreshToken();
 
-        storage.SaveOrUpdateRefreshToken(reqData.Login, refreshTokenData.hash, DefaultRefreshExpireTime);
+        await storage.SaveOrUpdateRefreshTokenAsync(reqData.Login, refreshTokenData.hash, DefaultRefreshExpireTime);
         return Ok(new { accessToken, refreshToken = refreshTokenData.raw });
     }
     
     [Authorize]
+    [HttpPut("update_email")]
+    public async Task<IActionResult> UpdateUserEmail (
+        IStorage storage,
+        [FromBody] string email
+    )
+    {
+        try
+        {
+            if (!IsValidEmail(email)) throw new Exception("Invalid email");
+            
+            await storage.UpdateUserEmailAsync(Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? throw new Exception("Invalid token")), email);
+            return Ok();
+        }
+        catch (Exception e)
+        {
+            return BadRequest(e.Message);
+        }
+    }
+    
+    [Authorize]
+    [HttpPut("update_password")]
+    public async Task<IActionResult> UpdateUserPassword (
+        IStorage storage,
+        [FromBody] UpdatePasswordRequest body
+    )
+    {
+        try
+        {
+            await storage.UpdateUserPasswordAsync(Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? throw new Exception("Invalid token")), 
+                _hasher.Hash(body.OldPasswordHash),
+                _hasher.Hash(body.NewPasswordHash));
+            return Ok();
+        }
+        catch (Exception e)
+        {
+            return BadRequest(e.Message);
+        }
+    }
+    
+    [Authorize]
     [HttpPost("logout")]
-    public OkResult LogoutUser (
+    public async Task<OkResult> LogoutUser (
         IStorage storage
         )
     {
-        storage.DropRefreshToken(Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier)));
+        await storage.DropRefreshTokenAsync(Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier)));
         return Ok();
     }
     
     [Authorize]
     [HttpDelete("delete")]
-    public NoContentResult DeleteUser (
+    public async Task<NoContentResult> DeleteUser (
         IStorage storage
         )
     {
         var userId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier));
             
-        storage.DropRefreshToken(userId); // по сути это бесполезно, если в базе на таблице будет on delete cascade
-        storage.DeleteUser(userId);
+        await storage.DropRefreshTokenAsync(userId); // по сути это бесполезно, если в базе на таблице будет on delete cascade
+        await storage.DeleteUserAsync(userId);
             
         return NoContent();
     }

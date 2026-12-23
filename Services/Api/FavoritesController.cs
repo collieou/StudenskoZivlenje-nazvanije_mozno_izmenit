@@ -9,13 +9,9 @@ namespace studenskoZivljenje.Services.Api;
 [Route("api/favorites")]
 public class FavoritesController : ControllerBase
 {
-    private readonly IConfiguration _config;
-
-    public FavoritesController(IConfiguration config) => _config = config;
-
     [Authorize]
     [HttpPost("add")]
-    public IActionResult AddRestaurant(
+    public async Task<IActionResult> AddRestaurant(
         [FromQuery] int? id,
         IStorage storage
     )
@@ -31,7 +27,7 @@ public class FavoritesController : ControllerBase
 
         try
         {
-            storage.AddRestaurantToUserPriorities(id ?? 999,
+            await storage.AddRestaurantToUserPrioritiesAsync(id ?? 999,
                 Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier) ??
                                 throw new Exception("empty user Id")));
         }
@@ -44,7 +40,7 @@ public class FavoritesController : ControllerBase
     
     [Authorize]
     [HttpDelete("remove")]
-    public IActionResult RemoveRestaurant(
+    public async Task<IActionResult> RemoveRestaurant(
         [FromQuery] int? id,
         IStorage storage
     )
@@ -53,7 +49,7 @@ public class FavoritesController : ControllerBase
         {
             return BadRequest("Invalid id");
         }
-        storage.RemoveRestaurantFromUserPriorities(id ?? 999, Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? throw new Exception("empty user Id")));
+        await storage.RemoveRestaurantFromUserPrioritiesAsync(id ?? 999, Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? throw new Exception("empty user Id")));
         return NoContent();
     }
     

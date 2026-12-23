@@ -6,3 +6,4 @@ studenskoZivljenje.Tests/obj/
 .env
 appsettings.Local.json
 appsettings.Development.local.json
+app.db

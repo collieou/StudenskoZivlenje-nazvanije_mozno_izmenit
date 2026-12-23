@@ -5,14 +5,12 @@ namespace studenskoZivljenje.Storage;
 public class UserEntity
 {
     public int Id { get; set; }
-
     public string Login { get; set; } = "";
-
     public string PasswordHash { get; set; } = "";
-
-    public string Role { get; set; } = "";
+    public Role Role { get; set; }
     
     public ICollection<UserRestaurantEntity> UserRestaurants { get; set; } = new List<UserRestaurantEntity>();
+    public ICollection<UserMenuItemsRatingEntity> UserMenuItemsRatings { get; set; } = new List<UserMenuItemsRatingEntity>();
 }
 
 public class UserRestaurantEntity
@@ -22,6 +20,17 @@ public class UserRestaurantEntity
     
     public int RestaurantId { get; set; }
     public RestaurantEntity RestaurantEntity { get; set; } = null!;
+}
+
+public class UserMenuItemsRatingEntity
+{
+    public int UserId { get; set; }
+    public UserEntity UserEntity { get; set; } = null!;
+    
+    public int MenuItemId { get; set; }
+    public MenuItemEntity MenuItemEntity { get; set; } = null!;
+    
+    public double Rating { get; set; }
 }
 
 public class RestaurantEntity

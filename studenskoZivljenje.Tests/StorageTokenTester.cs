@@ -1,3 +1,4 @@
+using studenskoZivljenje.Model;
 using studenskoZivljenje.Services.Api;
 
 namespace studenskoZivljenje.Tests;
@@ -13,7 +14,7 @@ public class StorageTokenTester
         const string login = "email@.gmail.com";
         const string password = "password";
         
-        await _storage.CreateUserAsync(login, password, "user");
+        await _storage.CreateUserAsync(login, password, Role.User);
         var userData = await _storage.GetUserAsync(login);
         Assert.IsNotNull(userData);
         

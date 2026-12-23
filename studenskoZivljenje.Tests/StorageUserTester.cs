@@ -1,3 +1,5 @@
+using studenskoZivljenje.Model;
+
 namespace studenskoZivljenje.Tests;
 
 
@@ -11,7 +13,7 @@ public sealed class StorageUserTester
     public async Task Test_UserCreation()
     {
         const string testMail = "example@gmail.com";
-        await _storage.CreateUserAsync(testMail, "", "user");
+        await _storage.CreateUserAsync(testMail, "", Role.User);
         Assert.IsTrue(await _storage.IsExistAsync(testMail));
         var user = await _storage.GetUserAsync(testMail);
         Assert.IsNotNull(user);
@@ -23,7 +25,7 @@ public sealed class StorageUserTester
     public async Task Test_UserDeletion()
     {
         const string testMail = "example@gmail.com";
-        await _storage.CreateUserAsync(testMail, "", "user");
+        await _storage.CreateUserAsync(testMail, "", Role.User);
         var user = await _storage.GetUserAsync(testMail);
         Assert.IsNotNull(user);
         await _storage.DeleteUserAsync(user.Id);
@@ -35,7 +37,7 @@ public sealed class StorageUserTester
     public async Task Test_UserRole()
     {
         const string testMail = "example@gmail.com";
-        const string expectedRole = "user";
+        const Role expectedRole = Role.User;
         await _storage.CreateUserAsync(testMail, "", expectedRole);
         Assert.IsTrue(await _storage.IsExistAsync(testMail));
         var user = await _storage.GetUserAsync(testMail);
@@ -51,7 +53,7 @@ public sealed class StorageUserTester
     {
         const string testMail = "example@gmail.com";
         const string newMail = "new_example@gmail.com";
-        await _storage.CreateUserAsync(testMail, "", "user");
+        await _storage.CreateUserAsync(testMail, "", Role.User);
         var user = await _storage.GetUserAsync(testMail);
         Assert.IsNotNull(user);
         await _storage.UpdateUserEmailAsync(user.Id, newMail);
@@ -70,7 +72,7 @@ public sealed class StorageUserTester
         const string testMail = "example@gmail.com";
         const string oldPassword = "old_password";
         const string newPassword = "new_password";
-        await _storage.CreateUserAsync(testMail, oldPassword, "user");
+        await _storage.CreateUserAsync(testMail, oldPassword, Role.User);
         var user = await _storage.GetUserAsync(testMail);
         Assert.IsNotNull(user);
         await _storage.UpdateUserPasswordAsync(user.Id, oldPassword, newPassword);

@@ -1,3 +1,5 @@
+using studenskoZivljenje.Model;
+
 namespace studenskoZivljenje.Tests;
 
 [TestClass]
@@ -13,7 +15,7 @@ public class ReviewsTester
         var parsingTask = _parser.ParseFromBasePageAsync("https://www.studentska-prehrana.si/sl/restaurant");
         const string testUserMail = "mail@mail.com";
         const string testUserPassword = "password";
-        await _storage.CreateUserAsync(testUserMail, testUserPassword, "role");
+        await _storage.CreateUserAsync(testUserMail, testUserPassword, Role.User);
         var user = await _storage.GetUserAsync(testUserMail);
         Assert.IsNotNull(user);
         

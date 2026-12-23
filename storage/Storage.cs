@@ -156,7 +156,16 @@ public class Storage : IStorage
         
         foreach (var restaurant in restaurants)
         {
-            if (_context.Restaurants.Any(r => r.Name == restaurant.Name)) continue;
+            var existing = _context.Restaurants
+                .FirstOrDefault(r => r.Name == restaurant.Name
+                                && r.Address == restaurant.Address);
+
+            if (existing != null)
+            {
+                existing.Price = restaurant.Price;
+                existing.Surcharge = restaurant.Surcharge;
+                continue;
+            }
             
             var restaurantEntity = new RestaurantEntity
             {

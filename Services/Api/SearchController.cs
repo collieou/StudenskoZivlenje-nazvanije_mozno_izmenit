@@ -22,6 +22,7 @@ public class SearchController : ControllerBase
         [FromQuery] string? type,
         [FromQuery] string? address,
         [FromQuery] bool? delivery,
+        [FromQuery] string? sortBySurcharge,
         IStorage storage
     )
     {
@@ -30,7 +31,7 @@ public class SearchController : ControllerBase
             return BadRequest("empty query");
         }
         var rests = storage.SearchRestaurants(query, name, type, address, delivery, 2, 2, 3, 1);
-        return Ok(rests);
+        return SortRestaurants(rests, sortBySurcharge);
     }
     
     [Authorize]
@@ -41,6 +42,7 @@ public class SearchController : ControllerBase
         [FromQuery] string? type,
         [FromQuery] string? address,
         [FromQuery] bool? delivery,
+        [FromQuery] string? sortBySurcharge,
         IStorage storage
     )
     {
@@ -49,8 +51,35 @@ public class SearchController : ControllerBase
             return BadRequest("empty query");
         }
         var rests = storage.SearchFavoriteRestaurants(query, Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? throw new Exception("empty user Id")), name, type, address, delivery, 2, 2, 3, 1);
-        return Ok(rests);
+        return SortRestaurants(rests, sortBySurcharge);
     }
+    
+    private IActionResult SortRestaurants(
+    List<Restaurant> restaurants,
+    string? sortBySurcharge)
+{
+    switch (sortBySurcharge?.ToLowerInvariant())
+    {
+        case "asc":
+            return Ok(restaurants
+                .OrderBy(r => r.Surcharge < 0)
+                .ThenBy(r => r.Surcharge)
+                .ToList());
+
+        case "desc":
+            return Ok(restaurants
+                .OrderBy(r => r.Surcharge < 0)
+                .ThenByDescending(r => r.Surcharge)
+                .ToList());
+
+        case null:
+        case "":
+            return Ok(restaurants);
+
+        default:
+            return BadRequest("Invalid sorting parameter. Use asc or desc.");
+    }
+}
 
     [Authorize]
     [HttpGet("update")]

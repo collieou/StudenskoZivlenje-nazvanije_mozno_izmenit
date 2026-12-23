@@ -34,13 +34,51 @@ public sealed class StorageUserTester
     [DoNotParallelize]
     public async Task Test_UserRole()
     {
-        const string testMail = "not_admin_email@gmail.com";
+        const string testMail = "example@gmail.com";
         const string expectedRole = "user";
         await _storage.CreateUserAsync(testMail, "", expectedRole);
         Assert.IsTrue(await _storage.IsExistAsync(testMail));
         var user = await _storage.GetUserAsync(testMail);
         Assert.IsNotNull(user);
         Assert.AreEqual(expectedRole, user.Role);
+        await _storage.DeleteUserAsync(user.Id);
+        Assert.IsFalse(await _storage.IsExistAsync(testMail));
+    }
+    
+    [TestMethod]
+    [DoNotParallelize]
+    public async Task Test_UpdateUserEmail()
+    {
+        const string testMail = "example@gmail.com";
+        const string newMail = "new_example@gmail.com";
+        await _storage.CreateUserAsync(testMail, "", "user");
+        var user = await _storage.GetUserAsync(testMail);
+        Assert.IsNotNull(user);
+        await _storage.UpdateUserEmailAsync(user.Id, newMail);
+        var newUser = await _storage.GetUserAsync(newMail);
+        Assert.IsNotNull(newUser);
+        Assert.AreEqual(user.Id, newUser.Id);
+        Assert.AreEqual(user.PasswordHash, newUser.PasswordHash);
+        await _storage.DeleteUserAsync(user.Id);
+        Assert.IsFalse(await _storage.IsExistAsync(testMail));
+    }
+    
+    [TestMethod]
+    [DoNotParallelize]
+    public async Task Test_UpdateUserPassword()
+    {
+        const string testMail = "example@gmail.com";
+        const string oldPassword = "old_password";
+        const string newPassword = "new_password";
+        await _storage.CreateUserAsync(testMail, oldPassword, "user");
+        var user = await _storage.GetUserAsync(testMail);
+        Assert.IsNotNull(user);
+        await _storage.UpdateUserPasswordAsync(user.Id, oldPassword, newPassword);
+        var newUser = await _storage.GetUserAsync(testMail);
+        Assert.IsNotNull(newUser);
+        Assert.AreEqual(user.Id, newUser.Id);
+        Assert.AreEqual(user.Login, newUser.Login);
+        Assert.AreNotEqual(user.PasswordHash, newUser.PasswordHash);
         await _storage.DeleteUserAsync(user.Id);
         Assert.IsFalse(await _storage.IsExistAsync(testMail));
     }

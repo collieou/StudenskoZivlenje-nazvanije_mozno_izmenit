@@ -100,14 +100,14 @@ public class AuthController : ControllerBase
     [HttpPut("update_email")]
     public async Task<IActionResult> UpdateUserEmail (
         IStorage storage,
-        [FromBody] string email
+        [FromBody] UpdateUserData email
     )
     {
         try
         {
-            if (!IsValidEmail(email)) throw new Exception("Invalid email");
+            if (!IsValidEmail(email.Email)) throw new Exception("Invalid email");
             
-            await storage.UpdateUserEmailAsync(Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? throw new Exception("Invalid token")), email);
+            await storage.UpdateUserEmailAsync(Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? throw new Exception("Invalid token")), email.Email);
             return Ok();
         }
         catch (Exception e)
@@ -125,9 +125,15 @@ public class AuthController : ControllerBase
     {
         try
         {
-            await storage.UpdateUserPasswordAsync(Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier) ?? throw new Exception("Invalid token")), 
-                _hasher.Hash(body.OldPasswordHash),
-                _hasher.Hash(body.NewPasswordHash));
+            var uId = Convert.ToInt32(User.FindFirstValue(ClaimTypes.NameIdentifier) ??
+                                      throw new Exception("Invalid token"));
+            var user = await storage.GetUserAsync(User.FindFirstValue(ClaimTypes.Email) ??
+                                                  throw new Exception("Invalid token"));
+            if (user == null || user.Login == "") return Unauthorized();
+            if (!_hasher.Verify(body.OldPassword, user.PasswordHash)) return BadRequest("Old password is incorrect");
+            await storage.UpdateUserPasswordAsync(uId, 
+                _hasher.Hash(body.OldPassword),
+                _hasher.Hash(body.NewPassword));
             return Ok();
         }
         catch (Exception e)
@@ -199,6 +205,7 @@ public class AuthController : ControllerBase
             return false;
         }
     }
-    
+
+    public record UpdateUserData(string Email);
     private const int DefaultRefreshExpireTime = 30;
 }
